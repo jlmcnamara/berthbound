@@ -157,18 +157,21 @@ function renderPO(L){
   const res=state.poRes, st=state.poSt; const idx=Object.fromEntries(F.teams.map((t,i)=>[t.id,i]));
   const seeded=P.seeds.East.concat(P.seeds.West); if(!seeded.includes(state.poFocus)) state.poFocus=P.seeds.West[0];
   const fid=state.poFocus, fi=idx[fid], ft=F.teams[fi];
-  const {h,top}=poHeadline(L,F,P,res,st);
+  const {top}=poHeadline(L,F,P,res,st);
   const sh=P.shield, shT=F.teams[idx[sh]], W=L.format.points.H[0];
   const shPts=shT.w*W+shT.d;
   const nPicks=Object.keys(state.picks).length;
-  const lead=top.length?`${short(top[0].id)} win MLS Cup in ${pct(top[0].p)} of ${res.S.toLocaleString('en-US')} simulated playoffs, ${short(top[1].id)} in ${pct(top[1].p)}.`:'';
+  const lead=top.length?`${short(top[0].id)} win MLS Cup in ${pct(top[0].p)} of ${res.S.toLocaleString('en-US')} simulated playoffs${top[1]?`, ${short(top[1].id)} in ${pct(top[1].p)}`:''}.`:'';
   const standfirst=`The regular season is done. ${shT.name} won the Supporters’ Shield with ${shPts} points, a league record, and the eighteen-club bracket is set. ${lead} ${nPicks?`That includes the ${nPicks} result${nPicks>1?'s':''} you picked.`:'Pick who advances from any Wild Card or Round One game and the whole bracket recomputes.'}`;
   const tiles=[['r1','Round One',P.roundDates.r1],['cs','Conf. semifinal',P.roundDates.cs],['cf','Conf. final',P.roundDates.cf],['cup','MLS Cup final',P.roundDates.cup],['champ','Lifts the Cup','Wins the final']];
   const tileVal=k=>{ const p=k==='champ'?res.champ[fi]/res.S:res.reach[k][fi]/res.S; return {p,txt:poPct(p,fid,k,st,P)}; };
-  let html=`<div class="hero pohero"><div class="story"><div><div class="kicker">MLS · Cup Playoffs 2026 · ${esc(poStage(P,st))}</div><h1>${esc(h)}</h1><p class="standfirst">${esc(standfirst)}</p></div>
+  let html=`<section class="hero pohero" aria-labelledby="cupRaceTitle">
+    ${renderCupOdds(L,F,P,res,st,idx)}
+    <div class="story">${renderNextPick(F,P,res,st,fid)}
     <div><div class="pick"><label for="poFocusSel">Follow</label><select id="poFocusSel">${['East','West'].map(c=>`<optgroup label="${c}ern Conference">${P.seeds[c].map((id,k)=>`<option value="${id}" ${id===fid?'selected':''}>${k+1}. ${esc(F.teams[idx[id]].name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
-    <div class="tiles">${tiles.map(([k,lbl,sub],i)=>{ const v=tileVal(k); return `<div class="tile ${i===4?'red':''}"><div class="lbl">${esc(lbl)}</div><div class="val num">${v.txt}</div><div class="sub">${esc(sub||(st.elim.has(fid)?'Eliminated':'Dec 18'))}</div></div>`; }).join('')}</div></div></div>
-    ${renderCupOdds(L,F,P,res,st,idx)}</div>`;
+    <div class="tiles">${tiles.map(([k,lbl,sub],i)=>{ const v=tileVal(k); return `<div class="tile ${i===4?'red':''}"><div class="lbl">${esc(lbl)}</div><div class="val num">${v.txt}</div><div class="sub">${esc(sub||(st.elim.has(fid)?'Eliminated':'Dec 18'))}</div></div>`; }).join('')}</div></div>
+      <p class="standfirst">${esc(standfirst)}</p>
+    </div></section>`;
   html+=`<div class="controls">${controlsCommon()}<div class="actions">${shareBtn()}<button type="button" id="rerunBtn">Reshuffle</button><button type="button" id="clearPicks" class="btn-primary" ${nPicks?'':'disabled'}>Clear picks${nPicks?` (${nPicks})`:''}</button></div></div>`;
   html+=`<section><div class="sechead"><h2>The bracket</h2><div class="sub">Each card shows who wins that matchup, from ${res.S.toLocaleString('en-US')} simulated playoffs. <span id="shareMsg" class="msg" aria-live="polite"></span></div></div>
     <div class="bracket">${['East','West'].map(c=>renderBracketConf(L,F,P,res,st,c,fid)).join('')}</div>${renderCupCard(L,F,P,res,st,fid)}</section>`;
@@ -182,10 +185,35 @@ function renderPO(L){
 }
 function renderCupOdds(L,F,P,res,st,idx){
   const rows=P.seeds.East.concat(P.seeds.West).map(id=>({id,p:res.champ[idx[id]]/res.S,out:st.elim.has(id)})).sort((a,b)=>(a.out-b.out)||(b.p-a.p));
-  const dom=Math.max(0.1,Math.ceil(Math.max(...rows.map(r=>r.p))*10)/10);
-  return `<div class="cupodds" aria-label="MLS Cup odds by club"><div class="ct">Who lifts MLS Cup</div><div class="cs">Chance to win it all · tap a club to follow it</div>
-    ${rows.map(r=>`<button type="button" class="cuprow ${r.out?'gone':''}" data-club="${r.id}" aria-current="${r.id===state.poFocus}"><span class="sd">${seedLabel(P,r.id)}</span><span class="nm">${esc(short(r.id))}</span><span class="bar"><i class="${seedOf(P,r.id).conf==='East'?'e':''}" style="--w:${(r.p/dom*100).toFixed(1)}%"></i></span><span class="pv num">${r.out?'Out':poPct(r.p,r.id,'champ',st,P)}</span></button>`).join('')}
-    <div class="cupnote">Dark bars West, light bars East. Seed shown as conference and number.</div></div>`;
+  const featured=rows.slice(0,5);
+  if(!featured.some(r=>r.id===state.poFocus)) featured.push(rows.find(r=>r.id===state.poFocus));
+  const others=rows.filter(r=>!featured.includes(r));
+  const row=r=>`<button type="button" class="cuprow ${r.out?'gone':''}" data-club="${r.id}" aria-current="${r.id===state.poFocus}">
+    <span class="sd">${seedLabel(P,r.id)}</span><span class="nm">${esc(short(r.id))}</span>
+    <span class="bar" aria-hidden="true"><i class="${seedOf(P,r.id).conf==='East'?'e':''}" style="--w:${(r.p*100).toFixed(3)}%"></i></span>
+    <span class="pv num">${r.out?'Out':poPct(r.p,r.id,'champ',st,P)}</span></button>`;
+  return `<div class="cupodds" aria-label="MLS Cup odds by club"><div class="kicker">${esc(poStage(P,st))} &middot; ${Object.keys(state.picks).length?'Your scenario':'Latest results'}</div>
+    <h1 id="cupRaceTitle">Who lifts MLS Cup?</h1>
+    <div class="race-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+    <div class="race-rows">${featured.map(row).join('')}</div>
+    <details class="race-more"><summary>All other clubs (${others.length})</summary>${others.map(row).join('')}</details>
+    <div class="cupnote">Title odds. Select a club to follow its path. E and W mark conference seeds.</div></div>`;
+}
+function renderNextPick(F,P,res,st,fid){
+  const games=gameRows(F,P,st);
+  const mine=games.find(g=>[g.home,g.away].includes(fid)&&(!st.series[g.sid].winner||Boolean(state.picks[g.gid])));
+  const pick=mine||games.find(g=>!st.series[g.sid].winner)||games[0];
+  const status=st.champion===fid?'Won MLS Cup':st.elim.has(fid)?'Eliminated':null;
+  if(!pick) return `<div class="next-pick"><h2>${esc(short(fid))} path</h2><p>${status||'Next opponent not yet known.'} No games available to pick.</p></div>`;
+  const other=pick.home===fid?pick.away:pick.home;
+  const winner=st.series[pick.sid].winner;
+  const advance=mine?(winner?(winner===fid?'Through':'Out'):pct((res.occ[pick.sid]?.[fid]||0)/res.S)):'';
+  return `<div class="next-pick"><div class="next-label">${esc(short(fid))} path</div>
+    <h2>${mine?`vs. ${esc(short(other))}`:status||'Next opponent TBD'}</h2>
+    <p>${mine?'':esc(short(pick.home)+' vs. '+short(pick.away))+' &middot; '}${esc(gameWhen(pick.gm,true)||'Kickoff TBD')}${mine?` &middot; <b>${advance}${winner?'':' to advance'}</b>`:''}</p>
+    <div class="next-buttons" role="group" aria-label="Pick who wins ${esc(short(pick.home))} vs. ${esc(short(pick.away))}">
+      ${[pick.home,pick.away].map(id=>`<button type="button" data-gid="${pick.gid}" data-club="${id}" aria-pressed="${state.picks[pick.gid]===id}">${esc(short(id))} wins</button>`).join('')}
+    </div></div>`;
 }
 function sideRow(P,id,p,cls,sub,txt){ return `<div class="side ${cls}"><span class="sd num">${esc(seedLabel(P,id))}</span><span class="nm">${esc(short(id))}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="pv num" style="--p:${pctAt(Math.min(1,p))}%">${txt||pct(p)}</span></div>`; }
 function seriesCard(L,F,P,res,st,sr,fid,pos){
@@ -279,7 +307,7 @@ function bindPO(L){
   document.querySelectorAll('tr[data-club]').forEach(tr=>{ const go=()=>setFocus(tr.dataset.club); tr.addEventListener('click',go); tr.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }); });
   $('#gmOrder').addEventListener('change',e=>{ state.gmOrder=e.target.value; render(); });
   $('#clearPicks').addEventListener('click',()=>{ state.picks={}; runPO(); render(); });
-  document.querySelectorAll('.gm .toggles button').forEach(b=>b.addEventListener('click',()=>{ const g=b.dataset.gid,c=b.dataset.club; if(state.picks[g]===c) delete state.picks[g]; else state.picks[g]=c; runPO(); render(); }));
+  document.querySelectorAll('button[data-gid][data-club]').forEach(b=>b.addEventListener('click',()=>{ const g=b.dataset.gid,c=b.dataset.club; const group=b.closest('.next-buttons')?'.next-buttons':'.gm'; if(state.picks[g]===c) delete state.picks[g]; else state.picks[g]=c; runPO(); render(); const replacement=[...document.querySelectorAll(group+' button[data-gid]')].find(x=>x.dataset.gid===g&&x.dataset.club===c); (replacement||$('.next-buttons button')||$('#poFocusSel')).focus({preventScroll:true}); }));
   bindShare(L,poScenarioText(L));
 }
 
