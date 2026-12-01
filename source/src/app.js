@@ -8,9 +8,15 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 // Zero simulated successes is not elimination, so the simulation alone never prints 0% or 100%;
 // only exact arithmetic or the real bracket can (see sure() and poPct()).
 function sure(p,status){ if(status==='in') return '100%'; if(status==='out') return '0%'; return pct(p); }
-function fmtWhen(iso){ try{ return new Date(iso).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}); }catch(e){ return iso; } }
-function fmtDay(iso){ try{ return new Date(iso).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric'}); }catch(e){ return iso; } }
-function fmtDate(iso){ try{ return new Date(iso).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}); }catch(e){ return iso; } }
+// Resolved once from the viewer's browser. Date-only fixture notes have no invented kickoff.
+const VIEWER_ZONE=Intl.DateTimeFormat().resolvedOptions().timeZone;
+function fmtLocal(iso,opts){
+  const date=new Date(iso);
+  return Number.isFinite(+date)?date.toLocaleString('en-US',{...opts,timeZone:VIEWER_ZONE}):iso;
+}
+function fmtWhen(iso){ return fmtLocal(iso,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}); }
+function fmtDay(iso){ return fmtLocal(iso,{weekday:'short',month:'short',day:'numeric'}); }
+function fmtDate(iso){ return fmtLocal(iso,{weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}); }
 function pctAt(p){ return Math.round(p*1000)/10; }
 const SHORT={NSH:'Nashville',NE:'New England',MIA:'Miami',CHI:'Chicago',CLT:'Charlotte',PHI:'Philadelphia',CIN:'Cincinnati',CLB:'Columbus',ORL:'Orlando',RBNY:'Red Bulls',NYC:'NYCFC',TOR:'Toronto',DC:'D.C. United',ATL:'Atlanta',MTL:'Montréal',
   VAN:'Vancouver',DAL:'Dallas',SJ:'San Jose',STL:'St. Louis',HOU:'Houston',LAFC:'LAFC',LA:'LA Galaxy',COL:'Colorado',SEA:'Seattle',RSL:'Real Salt Lake',POR:'Portland',SD:'San Diego',MIN:'Minnesota',ATX:'Austin',SKC:'Sporting KC'};
@@ -150,7 +156,7 @@ function renderPOSnap(L,F,P,errs){
 }
 function renderPO(L){
   const {errs,F}=fin(L); const P=L.playoffs;
-  $('#asof').textContent='Data as of '+fmtDate(P.asOf)+(P.roundDates.wc?' · Wild Card '+P.roundDates.wc:'');
+  $('#asof').textContent='Data as of '+fmtDate(P.asOf);
   renderPOSnap(L,F,P,errs);
   if(errs.length||!state.poRes){ $('#app').innerHTML=`<p class="method">Odds will return once the final table passes its data check.</p>`; return; }
   const res=state.poRes, st=state.poSt; const idx=Object.fromEntries(F.teams.map((t,i)=>[t.id,i]));
@@ -209,7 +215,7 @@ function renderNextPick(F,P,res,st,fid){
   const advance=mine?(winner?(winner===fid?'Through':'Out'):pct((res.occ[pick.sid]?.[fid]||0)/res.S)):'';
   return `<div class="next-pick"><div class="next-label">${esc(short(fid))} path</div>
     <h2>${mine?`vs. ${esc(short(other))}`:status||'Next opponent TBD'}</h2>
-    <p>${mine?'':esc(short(pick.home)+' vs. '+short(pick.away))+' &middot; '}${esc(gameWhen(pick.gm,true)||'Kickoff TBD')}${mine?` &middot; <b>${advance}${winner?'':' to advance'}</b>`:''}</p>
+    <p>${mine?'':esc(short(pick.home)+' vs. '+short(pick.away))+' &middot; '}${esc(gameWhen(pick.gm,true)||'Date TBD')}${pick.gm.date?'':' (time TBD)'}${mine?` &middot; <b>${advance}${winner?'':' to advance'}</b>`:''}</p>
     <div class="next-buttons" role="group" aria-label="Pick who wins ${esc(short(pick.home))} vs. ${esc(short(pick.away))}">
       ${[pick.home,pick.away].map(id=>`<button type="button" data-gid="${pick.gid}" data-club="${id}" aria-pressed="${state.picks[pick.gid]===id}">${esc(short(id))} wins</button>`).join('')}
     </div></div>`;
