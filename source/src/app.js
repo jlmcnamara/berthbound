@@ -1,13 +1,12 @@
 // ---------- App state and rendering ----------
 // Two views over one league: 'po' (MLS Cup Playoffs odds from the final table) and 'dd' (Decision Day replay).
 const PREVIEW=/*PREVIEW*/false;
-const state={leagueId:'mls-2026',view:'po',focus:'LA',poFocus:'LAFC',model:'ratings',homeEdge:10,sims:20000,seed:20261031,
+const state={leagueId:'mls-2026',view:'po',focus:'LA',poFocus:'LAFC',...CUP_DEFAULTS,
   forced:{},picks:{},fxOrder:'date',gmOrder:'date',res:null,poRes:null,poSt:null,poConv:{}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Zero simulated successes is not elimination, so the simulation alone never prints 0% or 100%;
 // only exact arithmetic or the real bracket can (see sure() and poPct()).
-function pct(p){ if(p===null||p===undefined) return '–'; if(p<=0) return '<0.1%'; if(p>=1) return '>99.9%'; if(p>0.9995) return '>99.9%'; if(p<0.0005) return '<0.1%'; if(p<0.1||p>0.9) return (p*100).toFixed(1)+'%'; return Math.round(p*100)+'%'; }
 function sure(p,status){ if(status==='in') return '100%'; if(status==='out') return '0%'; return pct(p); }
 function fmtWhen(iso){ try{ return new Date(iso).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}); }catch(e){ return iso; } }
 function fmtDay(iso){ try{ return new Date(iso).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric'}); }catch(e){ return iso; } }
