@@ -147,7 +147,7 @@ function renderPOSnap(L,F,P,errs){
   const anyPlayed=P.series.some(sr=>(sr.games||[]).some(g=>g.played));
   const started=Date.now()>=Date.parse(P.firstKickoff);
   if(started&&!anyPlayed){ box.innerHTML=`<div class="snap warn"><b>Odds as of ${esc(fmtDate(P.asOf))}, before any playoff game. Playoff results are not loaded yet.</b> <span>The Wild Card kicked off ${esc(fmtWhen(P.firstKickoff))}. These odds are from before the first game; set results below to bring the bracket up to date, or check back once the scores are in.</span></div>`; return; }
-  box.innerHTML=`<div class="snap"><b>Odds as of ${esc(fmtDate(P.asOf))}.</b> <span>${anyPlayed?'Results through the latest game are loaded.':'The bracket is set and no playoff games have been played.'}</span> <span>First kickoff ${esc(fmtWhen(P.firstKickoff))}.</span></div>`;
+  box.innerHTML=`<div class="snap"><b>Odds as of ${esc(fmtDate(P.asOf))}.</b> <span>${anyPlayed?'Results loaded through '+esc(P.resultsThrough||'the latest game')+'.':'The bracket is set and no playoff games have been played.'}</span> <span>First kickoff ${esc(fmtWhen(P.firstKickoff))}.</span></div>`;
 }
 function renderPO(L){
   const {errs,F}=fin(L); const P=L.playoffs;

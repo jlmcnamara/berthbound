@@ -98,7 +98,8 @@ const LEAGUES = [
     SEA:[12,10,12,44,46],RSL:[13,6,15,53,52],MIN:[11,11,12,56,58],LA:[11,11,12,50,57],COL:[12,7,15,47,50],SD:[9,11,14,57,63],ATX:[8,10,16,42,65],SKC:[7,5,22,40,81]
   }, // [w,d,l,gf,ga]
   playoffs:{
-    asOf:'2026-11-14T23:30:00Z',
+    asOf:'2026-11-29T18:00:00Z',
+    resultsThrough:'Round One Game 2, Sat Nov 28',
     firstKickoff:'2026-11-20T00:30:00Z',
     checkedAgainst:'MLSsoccer.com field, format and Round One schedule announcements (Nov 8), matched by SI and theScore',
     seeds:{East:['NSH','MIA','NE','CHI','CLT','PHI','CLB','ORL','CIN'],West:['VAN','DAL','STL','SJ','HOU','LAFC','POR','SEA','RSL']},
@@ -107,16 +108,16 @@ const LEAGUES = [
     roundDates:{wc:'Thu, Nov 19',r1:'Nov 21 to Dec 2',cs:'Dec 5 to 6',cf:'Dec 11 to 12',cup:'Fri, Dec 18'},
     // Series in dependency order. a = higher seed when fixed; from = the series whose winners fill a and b.
     series:[
-      {id:'wcE',conf:'East',round:'wc',type:'single',a:'ORL',b:'CIN',games:[{date:'2026-11-20T00:30:00Z'}]},
-      {id:'wcW',conf:'West',round:'wc',type:'single',a:'SEA',b:'RSL',games:[{date:'2026-11-20T03:00:00Z'}]},
-      {id:'r1E1',conf:'East',round:'r1',type:'bo3',a:'NSH',b:null,from:[null,'wcE'],games:[{date:'2026-11-22T21:00:00Z'},{date:'2026-11-28T23:30:00Z'},{day:'Wed, Dec 2'}]},
-      {id:'r1E4',conf:'East',round:'r1',type:'bo3',a:'CHI',b:'CLT',games:[{date:'2026-11-22T23:30:00Z'},{date:'2026-11-28T17:30:00Z'},{day:'Wed, Dec 2'}]},
-      {id:'r1E3',conf:'East',round:'r1',type:'bo3',a:'NE',b:'PHI',games:[{date:'2026-11-21T19:00:00Z'},{date:'2026-11-28T21:30:00Z'},{day:'Wed, Dec 2'}]},
-      {id:'r1E2',conf:'East',round:'r1',type:'bo3',a:'MIA',b:'CLB',games:[{date:'2026-11-21T23:00:00Z'},{date:'2026-11-28T01:00:00Z'},{day:'Wed, Dec 2'}]},
-      {id:'r1W1',conf:'West',round:'r1',type:'bo3',a:'VAN',b:null,from:[null,'wcW'],games:[{date:'2026-11-23T01:30:00Z'},{date:'2026-11-28T03:00:00Z'},{day:'Wed, Dec 2'}]},
-      {id:'r1W4',conf:'West',round:'r1',type:'bo3',a:'SJ',b:'HOU',games:[{date:'2026-11-25T03:00:00Z'},{date:'2026-11-28T19:30:00Z'},{day:'Wed, Dec 2'}]},
-      {id:'r1W3',conf:'West',round:'r1',type:'bo3',a:'STL',b:'LAFC',games:[{date:'2026-11-24T01:00:00Z'},{date:'2026-11-29T01:30:00Z'},{day:'Wed, Dec 2'}]},
-      {id:'r1W2',conf:'West',round:'r1',type:'bo3',a:'DAL',b:'POR',games:[{date:'2026-11-21T21:00:00Z'},{date:'2026-11-29T03:30:00Z'},{day:'Wed, Dec 2'}]},
+      {id:'wcE',conf:'East',round:'wc',type:'single',a:'ORL',b:'CIN',games:[{date:'2026-11-20T00:30:00Z',played:{hg:1,ag:3}}]},
+      {id:'wcW',conf:'West',round:'wc',type:'single',a:'SEA',b:'RSL',games:[{date:'2026-11-20T03:00:00Z',played:{hg:1,ag:1,pk:'RSL'}}]},
+      {id:'r1E1',conf:'East',round:'r1',type:'bo3',a:'NSH',b:null,from:[null,'wcE'],games:[{date:'2026-11-22T21:00:00Z',played:{hg:0,ag:1}},{date:'2026-11-28T23:30:00Z',played:{hg:1,ag:0}},{day:'Wed, Dec 2'}]},
+      {id:'r1E4',conf:'East',round:'r1',type:'bo3',a:'CHI',b:'CLT',games:[{date:'2026-11-22T23:30:00Z',played:{hg:1,ag:2}},{date:'2026-11-28T17:30:00Z',played:{hg:2,ag:1}},{day:'Wed, Dec 2'}]},
+      {id:'r1E3',conf:'East',round:'r1',type:'bo3',a:'NE',b:'PHI',games:[{date:'2026-11-21T19:00:00Z',played:{hg:2,ag:0}},{date:'2026-11-28T21:30:00Z',played:{hg:1,ag:0}},{day:'Wed, Dec 2'}]},
+      {id:'r1E2',conf:'East',round:'r1',type:'bo3',a:'MIA',b:'CLB',games:[{date:'2026-11-21T23:00:00Z',played:{hg:0,ag:3}},{date:'2026-11-28T01:00:00Z',played:{hg:1,ag:0}},{day:'Wed, Dec 2'}]},
+      {id:'r1W1',conf:'West',round:'r1',type:'bo3',a:'VAN',b:null,from:[null,'wcW'],games:[{date:'2026-11-23T01:30:00Z',played:{hg:2,ag:0}},{date:'2026-11-28T03:00:00Z',played:{hg:0,ag:1}},{day:'Wed, Dec 2'}]},
+      {id:'r1W4',conf:'West',round:'r1',type:'bo3',a:'SJ',b:'HOU',games:[{date:'2026-11-25T03:00:00Z',played:{hg:2,ag:1}},{date:'2026-11-28T19:30:00Z',played:{hg:3,ag:2}},{day:'Wed, Dec 2'}]},
+      {id:'r1W3',conf:'West',round:'r1',type:'bo3',a:'STL',b:'LAFC',games:[{date:'2026-11-24T01:00:00Z',played:{hg:3,ag:2}},{date:'2026-11-29T01:30:00Z',played:{hg:4,ag:1}},{day:'Wed, Dec 2'}]},
+      {id:'r1W2',conf:'West',round:'r1',type:'bo3',a:'DAL',b:'POR',games:[{date:'2026-11-21T21:00:00Z',played:{hg:3,ag:0}},{date:'2026-11-29T03:30:00Z',played:{hg:2,ag:2,pk:'DAL'}},{day:'Wed, Dec 2'}]},
       {id:'csE1',conf:'East',round:'cs',type:'single',a:null,b:null,from:['r1E1','r1E4'],games:[{day:'Dec 5 or 6'}]},
       {id:'csE2',conf:'East',round:'cs',type:'single',a:null,b:null,from:['r1E3','r1E2'],games:[{day:'Dec 5 or 6'}]},
       {id:'csW1',conf:'West',round:'cs',type:'single',a:null,b:null,from:['r1W1','r1W4'],games:[{day:'Dec 5 or 6'}]},
@@ -127,7 +128,7 @@ const LEAGUES = [
     ]
   },
   sources:'Standings after Sunday, Nov 1 games: Fox Sports standings (Nov 2, 05:18 UTC), reconciled line by line against Sunday’s results (Vancouver 5-1 Seattle, Atlanta 3-1 Toronto, Nashville 3-2 Red Bulls, New England 1-2 Miami, LAFC 1-3 Minnesota, Portland 3-1 Houston) and the Oct 31 results. Fixtures: ESPN schedule and Soccer America’s full-season schedule; Decision Day windows per MLS (East hosts 4 pm ET, West hosts 7 pm ET). Real Decision Day scores: theScore, MLS on Yahoo, AP, Goal, SI and club sites, checked Nov 14. Playoff format: MLS. Model: Poisson goals from each club’s goals for and against per game, shrunk 15% toward the league average, with a 10% home edge. Tiebreakers in the model: points, wins, goal difference, goals scored, then a coin toss; MLS also uses disciplinary points and home/away splits before the coin toss.',
-  playoffSources:'Final table: Fox Sports, StatsCrew and TheMLSPulse (all three agree), and it matches the November 1 table plus the fifteen Decision Day scores exactly. Seeds, format and schedule: MLSsoccer.com field, format and Round One announcements, matched by SI and theScore; dates and times subject to change. Model: each club’s goals for and against per game over all 34 matches, shrunk 15% toward the league average, 10% home edge for the host. Wild Card and Round One games level after 90 minutes go straight to a shootout, scored here as a coin toss; later rounds add 30 minutes of extra time first.'
+  playoffSources:'Final table: Fox Sports, StatsCrew and TheMLSPulse (all three agree), and it matches the November 1 table plus the fifteen Decision Day scores exactly. Seeds, format and schedule: MLSsoccer.com field, format and Round One announcements, matched by SI and theScore; dates and times subject to change. Model: each club’s goals for and against per game over all 34 matches, shrunk 15% toward the league average, 10% home edge for the host. Playoff results through Round One Game 2 (Nov 19 to 28): MLSsoccer.com recaps and roundups, the AP playoff glance, club recaps (FC Cincinnati, LAFC, Chicago Fire), theScore, CBS, Field Level Media and Yahoo, at least two agreeing for every score, checked Dec 1. Wild Card and Round One games level after 90 minutes go straight to a shootout, scored here as a coin toss; later rounds add 30 minutes of extra time first.'
 },
 // ---------- Planned leagues: format specs ready, data not loaded yet ----------
 { id:'nfl-2026', name:'NFL 2026', sport:'Football', status:'planned', engine:'binary',
