@@ -275,4 +275,16 @@ svg text{font-family:var(--sans)}
 .next-buttons button[aria-pressed="true"]{background:var(--navy);color:var(--on-navy)}
 @media(max-width:720px){.pohero{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:14px}.pohero h1{font-size:clamp(29px,8vw,40px)}.pohero .kicker{margin-bottom:4px}.pohero .cupnote{margin-top:0}}
 @media(max-width:335px){.race-scale{margin-left:108px}.pohero .cuprow{grid-template-columns:20px 68px minmax(0,1fr) 54px}.next-buttons{grid-template-columns:1fr}}
+
+.pohero .cuprow{grid-template-columns:20px minmax(68px,94px) minmax(0,1fr) 49px 34px}
+.race-scale{margin-right:101px}
+.delta{color:var(--muted);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.delta.up{color:var(--navy)}
+.delta.down{color:var(--red)}
+.race-history summary{min-height:44px;display:flex;align-items:center;color:var(--navy);cursor:pointer;font-weight:600}
+.race-history p{margin:0 0 6px;color:var(--muted)}
+.race-history dl{margin:0}
+.race-history dl>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--rule-soft);padding:3px 0}
+.race-history dd{margin:0;font-variant-numeric:tabular-nums}
+@media(max-width:335px){.pohero .cuprow{grid-template-columns:18px 68px minmax(0,1fr) 45px 31px}.race-scale{margin-right:91px}}
 </style>

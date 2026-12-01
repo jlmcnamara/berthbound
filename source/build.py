@@ -10,6 +10,9 @@ body = (src / 'body.html').read_text(encoding='utf-8')
 foot = (src / 'foot.html').read_text(encoding='utf-8')
 js = '\n'.join((src / f).read_text(encoding='utf-8') for f in ('engine.js', 'playoff-engine.js', 'cup-presentation.js', 'app.js'))
 
+share = json.loads(subprocess.check_output(['node', str(root / 'share-data.cjs')], encoding='utf-8'))
+js = 'const CUP_HISTORY=' + json.dumps(share['checkpoints'], separators=(',', ':')) + ';\n' + js
+
 site_head = head.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '')
 index = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
          '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
@@ -43,7 +46,6 @@ PWA_FOOT = ("<script>if('serviceWorker' in navigator&&location.protocol==='https
             "addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>\n")
 dist = root / 'dist'
 dist.mkdir(exist_ok=True)
-share = json.loads(subprocess.check_output(['node', str(root / 'share-data.cjs')], encoding='utf-8'))
 draw_share_card(dist / 'cup-odds.png', share)
 share_alt = 'MLS Cup title odds: ' + ', '.join(row['name'] + ' ' + row['label'] for row in share['rows']) + '.'
 from html import escape

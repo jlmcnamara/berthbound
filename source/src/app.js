@@ -188,6 +188,19 @@ function renderPO(L){
     <p class="source">${esc(L.playoffSources)}</p>`;
   $('#app').innerHTML=html; bindPO(L);
 }
+function historyDelta(id){
+  const opening=CUP_HISTORY.find(x=>x.label==='After Wild Card');
+  const latest=CUP_HISTORY.at(-1);
+  if(!opening||opening===latest) return '';
+  const points=(latest.odds[id]-opening.odds[id])*100;
+  if(Math.abs(points)<.05) return '<span class="delta" aria-label="No change since before Round One">0.0</span>';
+  const txt=(points>0?'+':'')+points.toFixed(1);
+  return `<span class="delta ${points>0?'up':'down'}" aria-label="${points>0?'Up':'Down'} ${Math.abs(points).toFixed(1)} percentage points since before Round One">${txt}</span>`;
+}
+function renderHistory(id){
+  if(CUP_HISTORY.length<2) return '';
+  return `<details class="race-history"><summary>${esc(short(id))} odds history</summary><p>Published results only, using the default model. Scenario picks do not change these figures.</p><dl>${CUP_HISTORY.map(x=>`<div><dt>${esc(x.label)}${x.date?' ('+esc(fmtDay(x.date))+')':''}</dt><dd>${esc(pct(x.odds[id]))}</dd></div>`).join('')}</dl></details>`;
+}
 function renderCupOdds(L,F,P,res,st,idx){
   const rows=P.seeds.East.concat(P.seeds.West).map(id=>({id,p:res.champ[idx[id]]/res.S,out:st.elim.has(id)})).sort((a,b)=>(a.out-b.out)||(b.p-a.p));
   const featured=rows.slice(0,5);
@@ -196,13 +209,13 @@ function renderCupOdds(L,F,P,res,st,idx){
   const row=r=>`<button type="button" class="cuprow ${r.out?'gone':''}" data-club="${r.id}" aria-current="${r.id===state.poFocus}">
     <span class="sd">${seedLabel(P,r.id)}</span><span class="nm">${esc(short(r.id))}</span>
     <span class="bar" aria-hidden="true"><i class="${seedOf(P,r.id).conf==='East'?'e':''}" style="--w:${(r.p*100).toFixed(3)}%"></i></span>
-    <span class="pv num">${r.out?'Out':poPct(r.p,r.id,'champ',st,P)}</span></button>`;
+    <span class="pv num">${r.out?'Out':poPct(r.p,r.id,'champ',st,P)}</span>${historyDelta(r.id)}</button>`;
   return `<div class="cupodds" aria-label="MLS Cup odds by club"><div class="kicker">${esc(poStage(P,st))} &middot; ${Object.keys(state.picks).length?'Your scenario':'Latest results'}</div>
     <h1 id="cupRaceTitle">Who lifts MLS Cup?</h1>
     <div class="race-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
     <div class="race-rows">${featured.map(row).join('')}</div>
     <details class="race-more"><summary>All other clubs (${others.length})</summary>${others.map(row).join('')}</details>
-    <div class="cupnote">Title odds. Select a club to follow its path. E and W mark conference seeds.</div></div>`;
+    <div class="cupnote">Title odds. Select a club to follow its path. ${CUP_HISTORY.length>2?'Signed changes are points since before Round One.':''}</div>${renderHistory(state.poFocus)}</div>`;
 }
 function renderNextPick(F,P,res,st,fid){
   const games=gameRows(F,P,st);
@@ -304,6 +317,13 @@ function renderFinalConf(L,F,P,g,fid){
 }
 function poScenarioText(L){ const {F}=fin(L); const idx=Object.fromEntries(F.teams.map((t,i)=>[t.id,i])); const p=state.poRes?state.poRes.champ[idx[state.poFocus]]/state.poRes.S:null; const n=Object.keys(state.picks).length;
   return F.teams[idx[state.poFocus]].name+' MLS Cup odds: '+pct(p)+(n?' with '+n+' pick'+(n>1?'s':''):'')+' on Berthbound'; }
+function animateRace(before){
+  if(!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) return;
+  for(const bar of document.querySelectorAll('.cuprow .bar i')){
+    const from=before[bar.closest('.cuprow').dataset.club], to=bar.style.getPropertyValue('--w');
+    if(from&&from!==to) bar.animate([{width:from},{width:to}],{duration:260,easing:'ease-out'});
+  }
+}
 function bindPO(L){
   bindCommon();
   const setFocus=id=>{ state.poFocus=id; render(); };
@@ -312,7 +332,7 @@ function bindPO(L){
   document.querySelectorAll('tr[data-club]').forEach(tr=>{ const go=()=>setFocus(tr.dataset.club); tr.addEventListener('click',go); tr.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }); });
   $('#gmOrder').addEventListener('change',e=>{ state.gmOrder=e.target.value; render(); });
   $('#clearPicks').addEventListener('click',()=>{ state.picks={}; runPO(); render(); });
-  document.querySelectorAll('button[data-gid][data-club]').forEach(b=>b.addEventListener('click',()=>{ const g=b.dataset.gid,c=b.dataset.club; const group=b.closest('.next-buttons')?'.next-buttons':'.gm'; if(state.picks[g]===c) delete state.picks[g]; else state.picks[g]=c; runPO(); render(); const replacement=[...document.querySelectorAll(group+' button[data-gid]')].find(x=>x.dataset.gid===g&&x.dataset.club===c); (replacement||$('.next-buttons button')||$('#poFocusSel')).focus({preventScroll:true}); }));
+  document.querySelectorAll('button[data-gid][data-club]').forEach(b=>b.addEventListener('click',()=>{ const g=b.dataset.gid,c=b.dataset.club; const group=b.closest('.next-buttons')?'.next-buttons':'.gm'; const widths=Object.fromEntries([...document.querySelectorAll('.cuprow .bar i')].map(el=>[el.closest('.cuprow').dataset.club,el.style.getPropertyValue('--w')])); if(state.picks[g]===c) delete state.picks[g]; else state.picks[g]=c; runPO(); render(); animateRace(widths); const replacement=[...document.querySelectorAll(group+' button[data-gid]')].find(x=>x.dataset.gid===g&&x.dataset.club===c); (replacement||$('.next-buttons button')||$('#poFocusSel')).focus({preventScroll:true}); }));
   bindShare(L,poScenarioText(L));
 }
 

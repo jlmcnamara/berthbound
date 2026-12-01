@@ -12,6 +12,22 @@ const data=vm.runInNewContext(sources+`
   const rows=F.teams.map((t,i)=>({id:t.id,name:t.name,p:res.champ[i]/res.S}))
     .filter(r=>st.alive.has(r.id)).sort((a,b)=>b.p-a.p).slice(0,5)
     .map(r=>({...r,label:st.champion===r.id?'100%':pct(r.p)}));
-  ({rows,asOf:P.asOf,sims:res.S});
+  const timeline=[
+    ['Before Wild Card',()=>false],
+    ['After Wild Card',s=>s.round==='wc'],
+    ['After Round One Game 1',(s,i)=>s.round==='wc'||s.round==='r1'&&i===0],
+    ['After Round One Game 2',(s,i)=>s.round==='wc'||s.round==='r1'&&i<=1]
+  ];
+  const loaded=P.series.flatMap(s=>s.games.map((g,i)=>({s,g,i}))).filter(x=>x.g.played);
+  if(loaded.some(({s,i})=>!timeline[3][1](s,i))) timeline.push(['Latest results',()=>true]);
+  const checkpoints=timeline.map(([label,keep],n)=>{
+    const games=loaded.filter(({s,i})=>keep(s,i));
+    if(n>0&&!games.some(({s,i})=>!timeline[n-1][1](s,i))) return null;
+    const playoff={...P,series:P.series.map(s=>({...s,games:s.games.map((g,i)=>keep(s,i)?g:{...g,played:null})}))};
+    const run=simulatePlayoffs({...F,playoffs:playoff},CUP_DEFAULTS);
+    const date=games.map(({g})=>g.date).filter(Boolean).sort().at(-1)||null;
+    return {label,date,odds:Object.fromEntries(F.teams.map((t,i)=>[t.id,run.champ[i]/run.S]))};
+  }).filter(Boolean);
+  ({rows,asOf:P.asOf,sims:res.S,checkpoints});
 `);
 process.stdout.write(JSON.stringify(data));
