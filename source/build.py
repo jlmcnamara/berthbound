@@ -29,7 +29,23 @@ PAGES_URL = 'https://jlmcnamara.github.io/berthbound/'
 pages = re.sub(r'<!--NAV-->.*?<!--/NAV-->\n?', '', index, flags=re.S).replace('https://DOMAIN/', PAGES_URL)
 pages = re.sub(r'<!-- (ANALYTICS|BETA):[^>]*-->\n?', '', pages)
 assert 'DOMAIN' not in pages and 'CONTACT_EMAIL' not in pages and 'LAUNCH_DATE' not in pages
+# Installable web app: manifest, icons and a network-first service worker live in src/pwa and ship beside index.html.
+PWA_HEAD = ('<link rel="manifest" href="manifest.webmanifest">\n'
+            '<meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">\n'
+            '<meta name="theme-color" content="#15171A" media="(prefers-color-scheme: dark)">\n'
+            '<meta name="mobile-web-app-capable" content="yes">\n'
+            '<meta name="apple-mobile-web-app-capable" content="yes">\n'
+            '<meta name="apple-mobile-web-app-title" content="Berthbound">\n'
+            '<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">\n'
+            '<link rel="apple-touch-icon" href="apple-touch-icon.png">\n')
+PWA_FOOT = ("<script>if('serviceWorker' in navigator&&location.protocol==='https:'){"
+            "addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>\n")
+assert pages.count('</head>') == 1 and pages.count('</body>') == 1
+pages = pages.replace('</head>', PWA_HEAD + '</head>').replace('</body>', PWA_FOOT + '</body>')
 (root / 'dist').mkdir(exist_ok=True)
 (root / 'dist' / 'index.html').write_text(pages)
 (root / 'dist' / '.nojekyll').write_text('')
-print('dist/index.html', len(pages), 'bytes')
+import shutil
+for f in sorted((src / 'pwa').iterdir()):
+    shutil.copyfile(f, root / 'dist' / f.name)
+print('dist/index.html', len(pages), 'bytes, plus', len(list((src / 'pwa').iterdir())), 'app files')
