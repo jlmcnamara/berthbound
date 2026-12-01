@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Berthbound Playoff Odds</title>
+<meta name="description" content="MLS Cup Playoffs 2026 odds for all eighteen clubs, from the final table. Set any Wild Card or Round One result and watch the bracket move. Plus the Decision Day replay.">
+<link rel="canonical" href="https://jlmcnamara.github.io/berthbound/">
+<meta property="og:title" content="Berthbound: MLS Cup Playoff Odds (Beta)">
+<meta property="og:description" content="Who lifts MLS Cup 2026? Odds for every club, a live bracket, and your own what-ifs.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jlmcnamara.github.io/berthbound/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap">
+<style>
+/* Layout: editorial masthead, view switch, a hero that pairs the story with the Cup odds column, then the bracket, the next games, and the final table. Decision Day replay keeps its own view. */
+:root{
+  --bg:#F7F6F2; --fg:#121212; --body:#3B3F44; --muted:#5C6166; --rule:#C9CDD1; --rule-soft:#E4E6E8;
+  --navy:#1F4E79; --blue:#6E97BF; --red:#B3261E; --sand:#E8E5DC; --card:#FFFFFF; --halo:#F7F6F2; --on-navy:#FFFFFF; --on-red:#FFFFFF; --fill:#D9E2EC; --fill-red:#F1DBD9;
+  --serif:'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sans:'IBM Plex Sans Condensed', 'Arial Narrow', Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#15171A; --fg:#ECEAE3; --body:#C8CACE; --muted:#9BA0A6; --rule:#3B4046; --rule-soft:#262A2F; --navy:#7FA9D8; --blue:#466786; --red:#E26A60; --sand:#2B2B26; --card:#1D2024; --halo:#15171A; --on-navy:#111417; --on-red:#111417; --fill:#26384C; --fill-red:#4A2A28; color-scheme:dark }
+}
+:root[data-theme="dark"]{ --bg:#15171A; --fg:#ECEAE3; --body:#C8CACE; --muted:#9BA0A6; --rule:#3B4046; --rule-soft:#262A2F; --navy:#7FA9D8; --blue:#466786; --red:#E26A60; --sand:#2B2B26; --card:#1D2024; --halo:#15171A; --on-navy:#111417; --on-red:#111417; --fill:#26384C; --fill-red:#4A2A28; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button:disabled{opacity:.45;cursor:default;transform:none}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.4;padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1360px;margin:0 auto}
+h1,h2,h3{margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--rule);border-radius:3px;padding:5px 10px;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .1s ease}
+button:hover{border-color:var(--fg)}
+button:active{transform:translateY(1px);background:var(--sand)}
+button:focus-visible,select:focus-visible,input:focus-visible,tr[tabindex]:focus-visible,summary:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+select,input[type=range]{font:inherit;color:inherit}
+select{background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:5px 8px}
+.num{font-variant-numeric:tabular-nums}
+
+/* Snapshot banner, share bar, score picker (beta) */
+.snap{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;border:1px solid var(--rule);border-left:3px solid var(--navy);background:var(--card);padding:10px 12px;margin:12px 0 0;font-size:13px;color:var(--body)}
+.snap b{color:var(--fg)}
+.snap.warn{border-left-color:var(--red)}
+.snap.bad{border-left-color:var(--red);background:var(--fill-red)}
+.sharebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sharebar .msg{font-size:12px;color:var(--muted)}
+.scoresel{margin-top:4px;font-size:12px;padding:2px 4px}
+.beta{display:inline-block;font-family:var(--sans);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--red);color:var(--red);border-radius:2px;padding:1px 6px;margin-left:8px;vertical-align:middle}
+.noise{font-size:12px;color:var(--muted);margin-top:6px}
+@media (max-width:560px){ .toggles button{min-height:40px} .actions{width:100%} .actions button{flex:1;min-height:40px} }
+
+/* Header */
+.masthead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 0 10px;border-bottom:1px solid var(--fg)}
+.brand{font-family:var(--serif);font-weight:700;font-size:22px;letter-spacing:.01em}
+.brand small{font-family:var(--sans);font-weight:500;color:var(--muted);font-size:13px;margin-left:10px;letter-spacing:.04em;text-transform:uppercase}
+.asof{color:var(--muted);font-size:13px;text-align:right}
+.leagues{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.leagues button{border-radius:999px;padding:4px 12px;font-size:13px;letter-spacing:.02em}
+.leagues button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.leagues button.planned{color:var(--muted);border-style:dashed}
+.leagues button.planned[aria-pressed="true"]{background:var(--sand);color:var(--fg);border-color:var(--rule)}
+
+/* View switch: Playoffs | Decision Day replay */
+.views{display:flex;gap:0;margin:12px 0 0;border-bottom:1px solid var(--rule)}
+.views button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px 9px;font-size:14px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
+.views button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--red)}
+.views button:hover{color:var(--fg)}
+
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;padding:28px 0 20px;border-bottom:1px solid var(--rule)}
+.kicker{color:var(--red);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px;margin-bottom:10px}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(34px,5vw,58px);line-height:1.02;margin-bottom:14px}
+.standfirst{font-family:var(--serif);font-size:clamp(17px,1.6vw,20px);line-height:1.4;color:var(--body);max-width:62ch;margin:0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+.tile{border-top:2px solid var(--navy);padding:10px 0 4px}
+.tile .lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tile .val{font-family:var(--serif);font-weight:700;font-size:40px;line-height:1.05;margin-top:4px}
+.tile .sub{font-size:13px;color:var(--muted);margin-top:4px}
+.tile.red{border-top-color:var(--red)}
+.tile.red .val{color:var(--red)}
+
+/* Playoff hero: story left, Cup odds right */
+.pohero .story{display:flex;flex-direction:column;gap:18px;min-width:0}
+.pohero .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.pohero .tile .val{font-size:32px}
+.pohero .tile .sub{font-size:12px}
+.pick{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-family:var(--serif);font-size:20px;color:var(--body)}
+.pick select{font-family:var(--serif);font-size:20px;font-weight:600;color:var(--fg);padding:2px 6px}
+.cupodds{min-width:0}
+.cupodds .ct{font-weight:700;font-size:16px;border-top:1px solid var(--fg);padding-top:8px}
+.cupodds .cs{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.cuprow{display:grid;grid-template-columns:22px minmax(0,104px) minmax(0,1fr) 52px;gap:8px;align-items:center;width:100%;border:0;border-radius:0;padding:3px 4px;text-align:left;font-size:13.5px}
+.cuprow:hover{background:var(--sand);border:0}
+.cuprow[aria-current="true"]{background:var(--sand);font-weight:700}
+.cuprow .sd{color:var(--muted);font-size:11px;text-align:right}
+.cuprow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cuprow .bar{height:10px;background:var(--rule-soft);border-radius:0 2px 2px 0;overflow:hidden}
+.cuprow .bar i{display:block;height:100%;background:var(--navy);border-radius:0 2px 2px 0;width:var(--w,0%)}
+.cuprow .bar i.e{background:var(--blue)}
+.cuprow .pv{text-align:right}
+.cuprow.gone{color:var(--muted)}
+.cupnote{font-size:12px;color:var(--muted);margin-top:8px}
+@media (prefers-reduced-motion:no-preference){ .cuprow .bar i{transition:width .3s ease} }
+
+/* Bracket */
+.bracket{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.bconf h3{font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid var(--fg);display:flex;justify-content:space-between;gap:8px}
+.bconf h3 span{color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none}
+.bscroll{overflow-x:auto;min-width:0;padding-bottom:4px}
+.bgrid{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));grid-template-rows:auto repeat(4,minmax(86px,auto));gap:8px 12px;min-width:620px;padding-top:8px}
+.bhead{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);align-self:end}
+.bhead small{display:block;text-transform:none;letter-spacing:0;font-size:11px}
+.scard{border:1px solid var(--rule);background:var(--card);padding:6px 8px;align-self:center;min-width:0;position:relative}
+.scard.done{border-color:var(--fg)}
+.scard .meta{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:6px;margin-bottom:4px}
+.side{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:center;padding:3px 0;font-size:13px;border-top:1px solid var(--rule-soft)}
+.side:first-of-type{border-top:0}
+.side .sd{font-size:11px;color:var(--muted);text-align:right}
+.side .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.side .nm small{display:block;font-weight:400;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .pv{font-size:12px;color:var(--navy);font-weight:600;background:linear-gradient(90deg,var(--fill) var(--p,0%),transparent var(--p,0%));padding:1px 4px;min-width:46px;text-align:right}
+.side.focus{background:var(--sand)}
+.side.lost .nm{color:var(--muted);text-decoration:line-through;font-weight:400}
+.side.tbd .nm{font-weight:400;color:var(--body)}
+.cupcard{border:1px solid var(--fg);background:var(--card);padding:12px 14px;margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center}
+.cupcard .mid{font-family:var(--serif);font-weight:700;font-size:20px;text-align:center}
+.cupcard .mid small{display:block;font-family:var(--sans);font-weight:400;font-size:12px;color:var(--muted)}
+.cupcard .fin{font-size:13px;min-width:0}
+.cupcard .fin b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:4px}
+.cupcard .fin.r{text-align:right}
+
+/* Next games */
+.games{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.gm{display:grid;grid-template-columns:minmax(150px,1.2fr) auto minmax(160px,1fr);gap:10px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule-soft)}
+.gm .match{font-weight:600;min-width:0}
+.gm .match small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.gm.forced .match{color:var(--navy)}
+.gm .odds{font-size:12px;color:var(--muted);white-space:nowrap;margin-top:4px}
+.gm .lev{font-size:12px;color:var(--muted);text-align:right}
+.gm .lev b{color:var(--fg);font-weight:600}
+details.more{margin-top:10px}
+details.more summary{cursor:pointer;font-weight:600;font-size:13px;padding:6px 0;color:var(--navy)}
+
+/* Movers */
+.movers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mover{border-top:2px solid var(--navy);padding:8px 0 4px;min-width:0}
+.mover .mt{font-weight:700;font-size:14px}
+.mover .mt small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.mover .oc{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:6px;align-items:center;font-size:13px;margin-top:6px}
+.mover .oc .bar{grid-column:1 / -1;height:6px;background:var(--rule-soft)}
+.mover .oc .bar i{display:block;height:100%;background:var(--navy);width:var(--w,0%)}
+.mover .oc .pv{text-align:right;font-weight:600}
+
+/* Final table */
+.fintag{display:inline-block;font-size:11px;letter-spacing:.04em;padding:1px 6px;border-radius:2px;border:1px solid var(--rule);color:var(--muted)}
+.fintag.seed{background:var(--navy);border-color:var(--navy);color:var(--on-navy)}
+.fintag.wc{border-color:var(--navy);color:var(--navy)}
+.fintag.shield{border-color:var(--fg);color:var(--fg);margin-left:4px}
+
+/* Controls */
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;padding:14px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ctl label{color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-size:11px}
+.ctl .row{display:flex;gap:8px;align-items:center}
+.ctl input[type=range]{width:140px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.btn-primary{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}
+.btn-primary:hover{border-color:var(--navy);opacity:.9}
+
+/* Section heads */
+section{padding:26px 0 8px}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.sechead h2{font-family:var(--serif);font-size:24px;font-weight:700}
+.sechead .sub{font-size:13px;color:var(--muted)}
+
+/* Tables */
+.confs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.conf h3{font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid var(--fg);display:flex;justify-content:space-between;gap:8px}
+.conf h3 span{color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none}
+.tablewrap{overflow-x:auto;min-width:0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:600px}
+table.fin{min-width:460px}
+th{font-weight:500;color:var(--muted);text-align:right;padding:8px 4px 6px;border-bottom:1px solid var(--rule);font-size:12px;letter-spacing:.03em;white-space:nowrap}
+th.l,td.l{text-align:left}
+td{padding:5px 4px;border-bottom:1px solid var(--rule-soft);text-align:right;white-space:nowrap;background:var(--rowbg,transparent)}
+tr.team{cursor:pointer}
+tr.team:hover,tr.focus{--rowbg:var(--sand)}
+tr.focus td{font-weight:600}
+tr.cut td{border-bottom:2px solid var(--fg)}
+tr.cut7 td{border-bottom:1px dashed var(--fg)}
+td.club{font-weight:600;max-width:138px;overflow:hidden;text-overflow:ellipsis}
+td.pct{min-width:54px;color:var(--navy);font-weight:600;background:linear-gradient(90deg,var(--fill) var(--p,0%),transparent var(--p,0%)),var(--rowbg,transparent)}
+td.pct.out{color:var(--red);--fill:var(--fill-red)}
+td.pct.zero{color:var(--muted);font-weight:400}
+.pill{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:2px;border:1px solid var(--rule);color:var(--muted)}
+.pill.in{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}
+.pill.out{background:var(--red);color:var(--on-red);border-color:var(--red)}
+.legend{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* Fixtures and leverage */
+.split{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:28px;align-items:start}
+.fxgroup{margin-bottom:18px}
+.fxgroup h4{margin:0 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--fg);padding-bottom:4px}
+.fxgroup h4 span{color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none}
+.fx{display:grid;grid-template-columns:minmax(150px,1.3fr) auto minmax(120px,1fr);gap:10px 14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule-soft)}
+.fx .match{font-weight:600;min-width:0}
+.fx .match small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.fx .odds{font-size:12px;color:var(--muted);white-space:nowrap}
+.toggles{display:flex;gap:4px}
+.toggles button{padding:3px 8px;font-size:12px;min-width:44px;border-radius:2px}
+.toggles button[aria-pressed="true"]{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}
+.fx.forced .match{color:var(--navy)}
+.lev{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+.lev b{color:var(--fg);font-weight:600}
+.chartbox{border-top:1px solid var(--fg);padding-top:8px}
+.chartbox .ct{font-weight:700;font-size:16px}
+.chartbox .cs{font-size:13px;color:var(--muted);margin-bottom:6px}
+svg text{font-family:var(--sans)}
+.halo{paint-order:stroke;stroke:var(--halo);stroke-width:4px;stroke-linejoin:round}
+
+/* Roadmap */
+.roadmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.rcard{border:1px solid var(--rule);background:var(--card);padding:12px 14px;min-width:0}
+.rcard h4{margin:0 0 2px;font-size:16px;font-family:var(--serif)}
+.rcard .meta{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.rcard .meta b{color:var(--navy);font-weight:600}
+.rcard p{margin:0;font-size:13px;color:var(--body)}
+.rcard dl{margin:8px 0 0;font-size:12px;display:grid;grid-template-columns:auto 1fr;gap:2px 8px}
+.rcard dt{color:var(--muted)}
+.rcard dd{margin:0}
+.planned-note{border:1px dashed var(--rule);padding:14px 16px;font-size:14px;color:var(--body);margin-bottom:18px}
+.planned-note h3{font-family:var(--serif);font-size:20px;margin-bottom:6px}
+.planned-note code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--sand);padding:1px 4px;border-radius:2px}
+
+.method{font-size:13px;color:var(--body);max-width:90ch;line-height:1.5}
+.source{font-size:12px;color:var(--muted);border-top:1px solid var(--rule);padding-top:10px;margin-top:20px;line-height:1.5}
+
+@media (max-width:1100px){ .pohero .tiles{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:900px){
+  .hero,.confs,.split,.bracket{grid-template-columns:minmax(0,1fr)}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .masthead{flex-direction:column;align-items:flex-start;gap:4px}
+  .asof{text-align:left}
+  .actions{margin-left:0}
+  .movers{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .tile .val{font-size:32px}
+  .pohero .tile .val{font-size:28px}
+  .fx,.gm{grid-template-columns:minmax(0,1fr) auto;}
+  .fx .lev,.gm .lev{grid-column:1 / -1;text-align:left}
+  table{min-width:560px}
+  .cupcard{grid-template-columns:minmax(0,1fr)}
+  .cupcard .fin.r{text-align:left}
+}
+@media (prefers-reduced-motion:no-preference){ .bar i b{transition:width .25s ease} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="brand">Berthbound<span class="beta">Beta</span> <small>MLS playoff odds</small></div>
+    <div class="asof" id="asof"></div>
+  </header>
+  <nav class="leagues" id="leagueNav" aria-label="Leagues" hidden></nav>
+  <div class="views" id="views" role="tablist" aria-label="View"></div>
+  <div id="snap" role="status"></div>
+
+  <div id="app"></div>
+</div>
+
+<script>
+// ENGINE-START
+// ---------- League registry ----------
+// Every league is data: a format block (how the table works), a model block (how a match is simulated),
+// a standings snapshot and the remaining fixtures. Adding a league means adding one object with status 'live'.
+const LEAGUES = [
+{
+  id:'mls-2026', name:'MLS 2026', sport:'Soccer', status:'live',
+  asOf:'Standings after Sunday, Nov 1, 2026',
+  snapshot:{
+    standingsThrough:'Sunday, Nov 1, 2026',
+    gamesPerTeam:34,
+    checkedAt:'2026-11-04T19:45:00Z',
+    checkedAgainst:'MLSsoccer.com Decision Day previews, Nov 3 to 4 (West points for the six clubs in the race)',
+    firstKickoff:'2026-11-07T21:00:00Z',
+    note:'Every club has one match left, all on Decision Day. No games are played between this snapshot and Saturday.'
+  },
+  kicker:'MLS · Decision Day 2026 · What-if',
+  headline:'Replay the race for the nine',
+  standfirst:'Decision Day was played Saturday, November 7. This is the table as it stood before kickoff: fifteen matches left, the East’s nine settled and playing for seeding, six West clubs chasing the last three spots. Set any result to replay the finish or try your own what-if, or load the real scores and watch the odds settle.',
+  format:{
+    points:{H:[3,0],D:[1,1],A:[0,3]}, draws:true,
+    groups:[{id:'East',name:'Eastern Conference'},{id:'West',name:'Western Conference'}],
+    qualify:9,
+    tiers:[
+      {key:'top9',label:'Playoffs',short:'In',seedMax:9,desc:'finish in the top nine'},
+      {key:'top7',label:'Skip wild card',short:'Top 7',seedMax:7,desc:'finish in the top seven and skip the single-game Wild Card'},
+      {key:'top4',label:'Host round one',short:'Top 4',seedMax:4,desc:'finish in the top four and host Games 1 and 3 of the best-of-three Round One'},
+      {key:'top1',label:'No. 1 seed',short:'No. 1',seedMax:1,desc:'finish first in the conference'}
+    ],
+    tiebreak:['pts','w','gd','gf'],
+    cutlines:[9,7],
+    overall:{label:"Supporters' Shield",desc:'best record in the league'},
+    rulesNote:'Top nine per conference qualify. Seeds 8 and 9 play a single Wild Card game hosted by the 8 seed. Seeds 1 to 7 go straight to the best-of-three Round One; seeds 1 to 4 host Games 1 and 3. Ties broken by points, wins, goal difference, goals scored, then a coin toss.'
+  },
+  model:{type:'poisson',homeEdge:10,shrink:0.85},
+  teams:[
+    {id:'NSH',name:'Nashville SC',group:'East',gp:33,w:22,d:8,l:3,gf:69,ga:25},
+    {id:'NE',name:'New England Revolution',group:'East',gp:33,w:18,d:4,l:11,gf:55,ga:46},
+    {id:'MIA',name:'Inter Miami CF',group:'East',gp:33,w:16,d:11,l:6,gf:77,ga:56},
+    {id:'CHI',name:'Chicago Fire FC',group:'East',gp:33,w:16,d:7,l:10,gf:61,ga:50},
+    {id:'CLT',name:'Charlotte FC',group:'East',gp:33,w:15,d:8,l:10,gf:63,ga:48},
+    {id:'PHI',name:'Philadelphia Union',group:'East',gp:33,w:13,d:8,l:12,gf:62,ga:51},
+    {id:'CIN',name:'FC Cincinnati',group:'East',gp:33,w:12,d:10,l:11,gf:67,ga:73},
+    {id:'CLB',name:'Columbus Crew',group:'East',gp:33,w:13,d:5,l:15,gf:55,ga:49},
+    {id:'ORL',name:'Orlando City SC',group:'East',gp:33,w:12,d:7,l:14,gf:62,ga:78},
+    {id:'RBNY',name:'New York Red Bulls',group:'East',gp:33,w:11,d:6,l:16,gf:45,ga:62},
+    {id:'NYC',name:'New York City FC',group:'East',gp:33,w:9,d:12,l:12,gf:48,ga:45},
+    {id:'TOR',name:'Toronto FC',group:'East',gp:33,w:9,d:12,l:12,gf:51,ga:63},
+    {id:'DC',name:'D.C. United',group:'East',gp:33,w:7,d:12,l:14,gf:39,ga:60},
+    {id:'ATL',name:'Atlanta United',group:'East',gp:33,w:9,d:6,l:18,gf:43,ga:57},
+    {id:'MTL',name:'CF Montréal',group:'East',gp:33,w:6,d:8,l:19,gf:37,ga:67},
+    {id:'VAN',name:'Vancouver Whitecaps FC',group:'West',gp:33,w:18,d:7,l:8,gf:72,ga:34},
+    {id:'DAL',name:'FC Dallas',group:'West',gp:33,w:15,d:10,l:8,gf:59,ga:50},
+    {id:'SJ',name:'San Jose Earthquakes',group:'West',gp:33,w:14,d:10,l:9,gf:56,ga:48},
+    {id:'STL',name:'St. Louis City SC',group:'West',gp:33,w:14,d:9,l:10,gf:58,ga:48},
+    {id:'HOU',name:'Houston Dynamo FC',group:'West',gp:33,w:14,d:9,l:10,gf:43,ga:42},
+    {id:'LAFC',name:'LAFC',group:'West',gp:33,w:12,d:11,l:10,gf:51,ga:38},
+    {id:'LA',name:'LA Galaxy',group:'West',gp:33,w:11,d:11,l:11,gf:49,ga:55},
+    {id:'COL',name:'Colorado Rapids',group:'West',gp:33,w:12,d:7,l:14,gf:46,ga:47},
+    {id:'SEA',name:'Seattle Sounders FC',group:'West',gp:33,w:11,d:10,l:12,gf:42,ga:45},
+    {id:'RSL',name:'Real Salt Lake',group:'West',gp:33,w:12,d:6,l:15,gf:51,ga:51},
+    {id:'POR',name:'Portland Timbers',group:'West',gp:33,w:12,d:7,l:14,gf:60,ga:61},
+    {id:'SD',name:'San Diego FC',group:'West',gp:33,w:9,d:11,l:13,gf:57,ga:62},
+    {id:'MIN',name:'Minnesota United FC',group:'West',gp:33,w:10,d:11,l:12,gf:53,ga:57},
+    {id:'ATX',name:'Austin FC',group:'West',gp:33,w:8,d:10,l:15,gf:42,ga:63},
+    {id:'SKC',name:'Sporting Kansas City',group:'West',gp:33,w:6,d:5,l:22,gf:39,ga:81}
+  ],
+  fixtureGroups:[
+    {id:'ddE',label:'Decision Day, Saturday, Nov 7',note:'Eastern Conference hosts, 4 pm ET'},
+    {id:'ddW',label:'Decision Day, Saturday, Nov 7',note:'Western Conference hosts, 7 pm ET'}
+  ],
+  fixtures:[
+    {id:'f07',grp:'ddE',home:'MTL',away:'VAN'},
+    {id:'f08',grp:'ddE',home:'CHI',away:'CLB'},
+    {id:'f09',grp:'ddE',home:'CIN',away:'NSH'},
+    {id:'f10',grp:'ddE',home:'ORL',away:'NE'},
+    {id:'f11',grp:'ddE',home:'PHI',away:'TOR'},
+    {id:'f12',grp:'ddE',home:'MIA',away:'CLT'},
+    {id:'f13',grp:'ddE',home:'DC',away:'NYC'},
+    {id:'f14',grp:'ddE',home:'RBNY',away:'ATL'},
+    {id:'f15',grp:'ddW',home:'HOU',away:'STL'},
+    {id:'f16',grp:'ddW',home:'MIN',away:'SJ'},
+    {id:'f17',grp:'ddW',home:'RSL',away:'LA'},
+    {id:'f18',grp:'ddW',home:'ATX',away:'POR'},
+    {id:'f19',grp:'ddW',home:'DAL',away:'COL'},
+    {id:'f20',grp:'ddW',home:'SD',away:'SKC'},
+    {id:'f21',grp:'ddW',home:'SEA',away:'LAFC'}
+  ],
+  // Real Decision Day scores (home goals first). Checked Nov 14, 2026 against theScore event pages, MLS on Yahoo, AP, Goal, SI and club sites.
+  realResults:{f07:'A:0-2',f08:'A:3-4',f09:'A:0-2',f10:'H:1-0',f11:'H:4-1',f12:'D:3-3',f13:'A:0-1',f14:'H:3-0',
+               f15:'A:0-1',f16:'H:3-1',f17:'H:2-1',f18:'A:0-2',f19:'H:3-1',f20:'A:0-1',f21:'H:2-1'},
+  // Official final table (34 games), from Fox Sports, StatsCrew and TheMLSPulse, which agree on every number.
+  // The page rebuilds the final table from the snapshot plus realResults and refuses to show playoff odds unless the two match.
+  officialFinal:{
+    NSH:[23,8,3,71,25],MIA:[16,12,6,80,59],NE:[18,4,12,55,47],CHI:[16,7,11,64,54],CLT:[15,9,10,66,51],PHI:[14,8,12,66,52],CLB:[14,5,15,59,52],
+    ORL:[13,7,14,63,78],CIN:[12,10,12,67,75],RBNY:[12,6,16,48,62],NYC:[10,12,12,49,45],TOR:[9,12,13,52,67],ATL:[9,6,19,43,60],DC:[7,12,15,39,61],MTL:[6,8,20,37,69],
+    VAN:[19,7,8,74,34],DAL:[16,10,8,62,51],STL:[15,9,10,59,48],SJ:[14,10,10,57,51],HOU:[14,9,11,43,43],LAFC:[12,11,11,52,40],POR:[13,7,14,62,61],
+    SEA:[12,10,12,44,46],RSL:[13,6,15,53,52],MIN:[11,11,12,56,58],LA:[11,11,12,50,57],COL:[12,7,15,47,50],SD:[9,11,14,57,63],ATX:[8,10,16,42,65],SKC:[7,5,22,40,81]
+  }, // [w,d,l,gf,ga]
+  playoffs:{
+    asOf:'2026-11-14T23:30:00Z',
+    firstKickoff:'2026-11-20T00:30:00Z',
+    checkedAgainst:'MLSsoccer.com field, format and Round One schedule announcements (Nov 8), matched by SI and theScore',
+    seeds:{East:['NSH','MIA','NE','CHI','CLT','PHI','CLB','ORL','CIN'],West:['VAN','DAL','STL','SJ','HOU','LAFC','POR','SEA','RSL']},
+    shield:'NSH',
+    rules:{wc:'pens',r1:'pens',cs:'et',cf:'et',cup:'et'},
+    roundDates:{wc:'Thu, Nov 19',r1:'Nov 21 to Dec 2',cs:'Dec 5 to 6',cf:'Dec 11 to 12',cup:'Fri, Dec 18'},
+    // Series in dependency order. a = higher seed when fixed; from = the series whose winners fill a and b.
+    series:[
+      {id:'wcE',conf:'East',round:'wc',type:'single',a:'ORL',b:'CIN',games:[{date:'2026-11-20T00:30:00Z'}]},
+      {id:'wcW',conf:'West',round:'wc',type:'single',a:'SEA',b:'RSL',games:[{date:'2026-11-20T03:00:00Z'}]},
+      {id:'r1E1',conf:'East',round:'r1',type:'bo3',a:'NSH',b:null,from:[null,'wcE'],games:[{date:'2026-11-22T21:00:00Z'},{date:'2026-11-28T23:30:00Z'},{day:'Wed, Dec 2'}]},
+      {id:'r1E4',conf:'East',round:'r1',type:'bo3',a:'CHI',b:'CLT',games:[{date:'2026-11-22T23:30:00Z'},{date:'2026-11-28T17:30:00Z'},{day:'Wed, Dec 2'}]},
+      {id:'r1E3',conf:'East',round:'r1',type:'bo3',a:'NE',b:'PHI',games:[{date:'2026-11-21T19:00:00Z'},{date:'2026-11-28T21:30:00Z'},{day:'Wed, Dec 2'}]},
+      {id:'r1E2',conf:'East',round:'r1',type:'bo3',a:'MIA',b:'CLB',games:[{date:'2026-11-21T23:00:00Z'},{date:'2026-11-28T01:00:00Z'},{day:'Wed, Dec 2'}]},
+      {id:'r1W1',conf:'West',round:'r1',type:'bo3',a:'VAN',b:null,from:[null,'wcW'],games:[{date:'2026-11-23T01:30:00Z'},{date:'2026-11-28T03:00:00Z'},{day:'Wed, Dec 2'}]},
+      {id:'r1W4',conf:'West',round:'r1',type:'bo3',a:'SJ',b:'HOU',games:[{date:'2026-11-25T03:00:00Z'},{date:'2026-11-28T19:30:00Z'},{day:'Wed, Dec 2'}]},
+      {id:'r1W3',conf:'West',round:'r1',type:'bo3',a:'STL',b:'LAFC',games:[{date:'2026-11-24T01:00:00Z'},{date:'2026-11-29T01:30:00Z'},{day:'Wed, Dec 2'}]},
+      {id:'r1W2',conf:'West',round:'r1',type:'bo3',a:'DAL',b:'POR',games:[{date:'2026-11-21T21:00:00Z'},{date:'2026-11-29T03:30:00Z'},{day:'Wed, Dec 2'}]},
+      {id:'csE1',conf:'East',round:'cs',type:'single',a:null,b:null,from:['r1E1','r1E4'],games:[{day:'Dec 5 or 6'}]},
+      {id:'csE2',conf:'East',round:'cs',type:'single',a:null,b:null,from:['r1E3','r1E2'],games:[{day:'Dec 5 or 6'}]},
+      {id:'csW1',conf:'West',round:'cs',type:'single',a:null,b:null,from:['r1W1','r1W4'],games:[{day:'Dec 5 or 6'}]},
+      {id:'csW2',conf:'West',round:'cs',type:'single',a:null,b:null,from:['r1W3','r1W2'],games:[{day:'Dec 5 or 6'}]},
+      {id:'cfE',conf:'East',round:'cf',type:'single',a:null,b:null,from:['csE1','csE2'],games:[{day:'Dec 11 or 12'}]},
+      {id:'cfW',conf:'West',round:'cf',type:'single',a:null,b:null,from:['csW1','csW2'],games:[{day:'Dec 11 or 12'}]},
+      {id:'cup',conf:'MLS',round:'cup',type:'single',a:null,b:null,from:['cfE','cfW'],games:[{day:'Fri, Dec 18'}]}
+    ]
+  },
+  sources:'Standings after Sunday, Nov 1 games: Fox Sports standings (Nov 2, 05:18 UTC), reconciled line by line against Sunday’s results (Vancouver 5-1 Seattle, Atlanta 3-1 Toronto, Nashville 3-2 Red Bulls, New England 1-2 Miami, LAFC 1-3 Minnesota, Portland 3-1 Houston) and the Oct 31 results. Fixtures: ESPN schedule and Soccer America’s full-season schedule; Decision Day windows per MLS (East hosts 4 pm ET, West hosts 7 pm ET). Real Decision Day scores: theScore, MLS on Yahoo, AP, Goal, SI and club sites, checked Nov 14. Playoff format: MLS. Model: Poisson goals from each club’s goals for and against per game, shrunk 15% toward the league average, with a 10% home edge. Tiebreakers in the model: points, wins, goal difference, goals scored, then a coin toss; MLS also uses disciplinary points and home/away splits before the coin toss.',
+  playoffSources:'Final table: Fox Sports, StatsCrew and TheMLSPulse (all three agree), and it matches the November 1 table plus the fifteen Decision Day scores exactly. Seeds, format and schedule: MLSsoccer.com field, format and Round One announcements, matched by SI and theScore; dates and times subject to change. Model: each club’s goals for and against per game over all 34 matches, shrunk 15% toward the league average, 10% home edge for the host. Wild Card and Round One games level after 90 minutes go straight to a shootout, scored here as a coin toss; later rounds add 30 minutes of extra time first.'
+},
+// ---------- Planned leagues: format specs ready, data not loaded yet ----------
+{ id:'nfl-2026', name:'NFL 2026', sport:'Football', status:'planned', engine:'binary',
+  spec:{season:'17 games, Sep to Jan', qualify:'7 per conference: 4 division winners plus 3 wild cards', bye:'No. 1 seed only', model:'Win probability from point-differential ratings; regular-season games can end in a tie after one 10-minute overtime, so ties count as half a win', note:'Needs division-winner logic, ties in the standings, and the NFL tiebreaker chain (head-to-head, division record, common games).'} },
+{ id:'nba-2026-27', name:'NBA 2026-27', sport:'Basketball', status:'planned', engine:'binary',
+  spec:{season:'82 games, Oct to Apr', qualify:'Top 6 per conference direct; 7 to 10 play the Play-In', bye:'None', model:'Win probability from net rating and home court; no draws', note:'Play-In is a mini bracket: 7v8 winner takes seed 7, loser plays the 9v10 winner for seed 8.'} },
+{ id:'nhl-2026-27', name:'NHL 2026-27', sport:'Hockey', status:'planned', engine:'poisson-overtime',
+  spec:{season:'82 games, Oct to Apr', qualify:'Top 3 per division plus 2 wild cards per conference', bye:'None', model:'Poisson goals; tied games resolved in overtime or shootout, loser keeps 1 point', note:'Points per game: 2 for a win, 1 for an overtime or shootout loss. Tiebreak on regulation wins first.'} },
+{ id:'mlb-2027', name:'MLB 2027', sport:'Baseball', status:'planned', engine:'binary',
+  spec:{season:'162 games, Mar to Sep', qualify:'6 per league: 3 division winners plus 3 wild cards', bye:'Top 2 division winners', model:'Win probability from run differential (Pythagorean) and home field', note:'2026 season is in the books; loads for 2027.'} },
+{ id:'nwsl-2026', name:'NWSL 2026', sport:'Soccer', status:'planned', engine:'poisson',
+  spec:{season:'Single table, 16 clubs', qualify:'Top 8 to the playoffs', bye:'None', model:'Same Poisson engine as MLS', note:'Single table, so one group instead of two conferences.'} },
+{ id:'epl-2026-27', name:'Premier League 2026-27', sport:'Soccer', status:'planned', engine:'poisson',
+  spec:{season:'38 games, Aug to May', qualify:'Top 4 or 5 to the Champions League; bottom 3 relegated', bye:'n/a', model:'Same Poisson engine as MLS', note:'Tiers become Champions League, Europe, relegation instead of playoff seeds.'} },
+{ id:'bundesliga-2026-27', name:'Bundesliga 2026-27', sport:'Soccer', status:'planned', engine:'poisson',
+  spec:{season:'34 games, Aug to May', qualify:'Top 4 to the Champions League; 16th to the relegation playoff; 17th and 18th relegated', bye:'n/a', model:'Same Poisson engine as MLS', note:'Tiebreak on goal difference before wins, unlike MLS.'} },
+{ id:'ligamx-2027-clausura', name:'Liga MX Clausura 2027', sport:'Soccer', status:'planned', engine:'poisson',
+  spec:{season:'17 games, Jan to May', qualify:'Top 6 direct to the Liguilla; 7 to 10 play the Play-In', bye:'n/a', model:'Same Poisson engine as MLS', note:'Short season, so ratings lean harder on the prior season.'} },
+{ id:'cfb-2026', name:'College Football Playoff 2026', sport:'Football', status:'planned', engine:'rankings',
+  spec:{season:'12 games plus conference title games', qualify:'12-team bracket by committee ranking', bye:'Top 4 seeds', model:'Different engine: ranking projection, not a standings table', note:'Pairs with the Karte electoral-map look.'} }
+];
+
+// ---------- Simulation engine ----------
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+// Common random numbers: every (season, match) pair gets its own stream, so setting one result
+// leaves every other match's simulated scoreline unchanged and comparisons show the effect, not noise.
+function h32(x){ x|=0; x=Math.imul(x^(x>>>16),0x7feb352d); x=Math.imul(x^(x>>>15),0x846ca68b); return (x^(x>>>16))>>>0; }
+function subRng(seed,s,j){ return mulberry32(h32(seed^h32(Math.imul(s,0x9E3779B1)+j*7919+1))); }
+// A forced result is 'H', 'D' or 'A', optionally with an exact score: 'H:2-1' (home goals first).
+function parseForced(v){ if(!v) return null; const m=/^([HDA])(?::(\d{1,2})-(\d{1,2}))?$/.exec(v); if(!m) return null; const o={o:m[1],hg:null,ag:null}; if(m[2]!==undefined){ o.hg=+m[2]; o.ag=+m[3]; const ok=m[1]==='H'?o.hg>o.ag:m[1]==='D'?o.hg===o.ag:o.ag>o.hg; if(!ok) return null; } return o; }
+function poisson(lambda,rnd){ const L=Math.exp(-lambda); let k=0,p=1; do{ k++; p*=rnd(); }while(p>L); return k-1; }
+function poisTable(l,K){ const t=new Float64Array(K+1); let p=Math.exp(-l); t[0]=p; for(let k=1;k<=K;k++){ p*=l/k; t[k]=p; } return t; }
+function outcomeProbs(lh,la){ const K=12,ph=poisTable(lh,K),pa=poisTable(la,K); let H=0,D=0,A=0; for(let i=0;i<=K;i++)for(let j=0;j<=K;j++){ const p=ph[i]*pa[j]; if(i>j)H+=p; else if(i===j)D+=p; else A+=p; } const s=H+D+A; return [H/s,D/s,A/s]; }
+
+function buildRatings(L,opts){
+  const teams=L.teams,n=teams.length; let gf=0,gp=0; for(const t of teams){ gf+=t.gf; gp+=t.gp; }
+  const avg=gf/gp; const k=opts.model==='even'?0:(L.model.shrink??0.85);
+  const att=new Float64Array(n),def=new Float64Array(n);
+  teams.forEach((t,i)=>{ att[i]=1+k*((t.gf/t.gp)/avg-1); def[i]=1+k*((t.ga/t.gp)/avg-1); });
+  const e=opts.homeEdge/100; return {avg,att,def,h:1+e,a:1-e};
+}
+function fixtureLambdas(L,opts){
+  const R=buildRatings(L,opts); const idx=Object.fromEntries(L.teams.map((t,i)=>[t.id,i]));
+  return L.fixtures.map(f=>{ const hi=idx[f.home],ai=idx[f.away]; return {hi,ai,lh:R.avg*R.att[hi]*R.def[ai]*R.h,la:R.avg*R.att[ai]*R.def[hi]*R.a}; });
+}
+function simulate(L,opts){
+  const teams=L.teams,n=teams.length,F=L.fixtures,nf=F.length,fmt=L.format;
+  const lam=fixtureLambdas(L,opts);
+  const forced=F.map(f=>parseForced(opts.forced[f.id]));
+  const groups=fmt.groups.map(g=>teams.map((t,i)=>t.group===g.id?i:-1).filter(i=>i>=0));
+  const gsize=Math.max(...groups.map(g=>g.length));
+  const S=opts.sims, seed=opts.seed;
+  const basePts=new Int32Array(n),baseW=new Int32Array(n),baseGD=new Int32Array(n),baseGF=new Int32Array(n);
+  teams.forEach((t,i)=>{ basePts[i]=t.w*fmt.points.H[0]+t.d*fmt.points.D[0]; baseW[i]=t.w; baseGD[i]=t.gf-t.ga; baseGF[i]=t.gf; });
+  const pts=new Int32Array(n),w=new Int32Array(n),gd=new Int32Array(n),gf=new Int32Array(n),key=new Float64Array(n);
+  const tiers=fmt.tiers; const tierCount=tiers.map(()=>new Int32Array(n));
+  const seedCount=new Int32Array(n*(gsize+1)); const overall=new Int32Array(n);
+  const outcomes=new Uint8Array(S*nf); const made=new Uint8Array(S*n);
+  const cmp=(x,y)=>(pts[y]-pts[x])||(w[y]-w[x])||(gd[y]-gd[x])||(gf[y]-gf[x])||(key[y]-key[x]);
+  const orders=groups.map(g=>g.slice());
+  const OUT=['H','D','A'];
+  for(let s=0;s<S;s++){
+    pts.set(basePts); w.set(baseW); gd.set(baseGD); gf.set(baseGF);
+    const kr=subRng(seed,s,100000); for(let i=0;i<n;i++) key[i]=kr();
+    const so=s*nf;
+    for(let f=0;f<nf;f++){
+      const m=lam[f]; let hg,ag,tries=0; const fc=forced[f]; const fo=fc?fc.o:null; const rnd=subRng(seed,s,f);
+      if(fc&&fc.hg!==null){ hg=fc.hg; ag=fc.ag; }
+      else{
+        do{ hg=poisson(m.lh,rnd); ag=poisson(m.la,rnd); tries++; }while(fo&&OUT[hg>ag?0:hg===ag?1:2]!==fo&&tries<40);
+        if(fo){ if(fo==='H'&&hg<=ag) hg=ag+1; else if(fo==='D'&&hg!==ag) ag=hg; else if(fo==='A'&&ag<=hg) ag=hg+1; }
+      }
+      const o=hg>ag?0:hg===ag?1:2; outcomes[so+f]=o;
+      const pp=fmt.points[OUT[o]]; pts[m.hi]+=pp[0]; pts[m.ai]+=pp[1];
+      if(o===0) w[m.hi]++; else if(o===2) w[m.ai]++;
+      gd[m.hi]+=hg-ag; gd[m.ai]+=ag-hg; gf[m.hi]+=hg; gf[m.ai]+=ag;
+    }
+    const mo=s*n;
+    for(let g=0;g<groups.length;g++){
+      const ord=orders[g]; ord.sort(cmp);
+      for(let r=0;r<ord.length;r++){
+        const t=ord[r],seed=r+1; seedCount[t*(gsize+1)+seed]++;
+        for(let k=0;k<tiers.length;k++) if(seed<=tiers[k].seedMax) tierCount[k][t]++;
+        if(seed<=fmt.qualify) made[mo+t]=1;
+      }
+    }
+    let best=0; for(let i=1;i<n;i++) if(cmp(i,best)<0) best=i; overall[best]++;
+  }
+  return {S,n,nf,gsize,tierCount,seedCount,overall,outcomes,made,lam,
+    probs:lam.map(m=>outcomeProbs(m.lh,m.la))};
+}
+// Deterministic status: 'in' when at most (qualify-1) rivals can still finish ahead even if the team loses out;
+// 'out' when at least (qualify) rivals are ahead even if the team wins out; else 'alive'. Also flags a locked No. 1 seed.
+function statuses(L,forced){
+  // Results you set count as played, so In and Out follow your scenario.
+  const fmt=L.format, left={}, addP={}, addW={}; L.teams.forEach(t=>{left[t.id]=0; addP[t.id]=0; addW[t.id]=0;});
+  L.fixtures.forEach(f=>{ const fc=parseForced(forced&&forced[f.id]);
+    if(!fc){ left[f.home]++; left[f.away]++; return; }
+    const pp=fmt.points[fc.o]; addP[f.home]+=pp[0]; addP[f.away]+=pp[1]; if(fc.o==='H') addW[f.home]++; else if(fc.o==='A') addW[f.away]++; });
+  const W=fmt.points.H[0]; const info=L.teams.map(t=>{ const pts=t.w*W+t.d+addP[t.id], w=t.w+addW[t.id]; return {id:t.id,group:t.group,pts,w,left:left[t.id],maxPts:pts+W*left[t.id],maxW:w+left[t.id]}; });
+  const res={};
+  for(const t of info){
+    const rivals=info.filter(u=>u.group===t.group&&u.id!==t.id);
+    const canFinishAhead=rivals.filter(u=>u.maxPts>t.pts||(u.maxPts===t.pts&&u.maxW>=t.w)).length;
+    const certainlyAhead=rivals.filter(u=>u.pts>t.maxPts||(u.pts===t.maxPts&&u.w>t.maxW)).length;
+    res[t.id]={status:certainlyAhead>=fmt.qualify?'out':canFinishAhead<=fmt.qualify-1?'in':'alive',top1:canFinishAhead===0,left:t.left,maxPts:t.maxPts,pts:t.pts};
+  }
+  // overall best record locked?
+  const bestPts=Math.max(...info.map(t=>t.pts)); const leaders=info.filter(t=>t.pts===bestPts);
+  let shield=null; if(leaders.length===1){ const t=leaders[0]; const others=info.filter(u=>u.id!==t.id); if(others.every(u=>u.maxPts<t.pts||(u.maxPts===t.pts&&u.maxW<t.w))) shield=t.id; }
+  return {teams:res,shieldLocked:shield};
+}
+function leverage(L,res,focusIdx){
+  const out=[]; const n=res.n,nf=res.nf,S=res.S;
+  for(let f=0;f<nf;f++){
+    const cnt=[0,0,0],mk=[0,0,0];
+    for(let s=0;s<S;s++){ const o=res.outcomes[s*nf+f]; cnt[o]++; if(res.made[s*n+focusIdx]) mk[o]++; }
+    const p=cnt.map((c,i)=>c?mk[i]/c:null); const vals=p.filter(v=>v!==null);
+    out.push({f,p,cnt,swing:vals.length>1?Math.max(...vals)-Math.min(...vals):0});
+  }
+  return out;
+}
+// Snapshot check: the page refuses to show odds from a table that does not add up.
+function validateSnapshot(L){
+  const errs=[]; const ids=new Set(L.teams.map(t=>t.id)); const G=L.snapshot&&L.snapshot.gamesPerTeam;
+  const left={}; L.teams.forEach(t=>left[t.id]=0);
+  for(const f of L.fixtures){ if(!ids.has(f.home)||!ids.has(f.away)) errs.push('Fixture '+f.id+' names an unknown club'); else { left[f.home]++; left[f.away]++; } }
+  let W=0,Lo=0,D=0,GF=0,GA=0;
+  for(const t of L.teams){
+    if(t.w+t.d+t.l!==t.gp) errs.push(t.name+': wins, draws and losses do not add up to games played');
+    if(G&&t.gp+left[t.id]!==G) errs.push(t.name+': games played plus matches left is not '+G);
+    W+=t.w; Lo+=t.l; D+=t.d; GF+=t.gf; GA+=t.ga;
+  }
+  if(W!==Lo) errs.push('League wins ('+W+') do not equal league losses ('+Lo+')');
+  if(D%2) errs.push('League draws are odd');
+  if(GF!==GA) errs.push('League goals for ('+GF+') do not equal goals against ('+GA+')');
+  return errs;
+}
+// ---------- Final table: snapshot plus the real Decision Day scores ----------
+// Returns a league-shaped object with the 34-game table, used by the playoff view and its rating model.
+function finalLeague(L){
+  const T=Object.fromEntries(L.teams.map(t=>[t.id,{...t}]));
+  for(const f of L.fixtures){ const r=parseForced(L.realResults&&L.realResults[f.id]); if(!r||r.hg===null) continue;
+    const h=T[f.home],a=T[f.away]; h.gp++; a.gp++; h.gf+=r.hg; h.ga+=r.ag; a.gf+=r.ag; a.ga+=r.hg;
+    if(r.o==='H'){ h.w++; a.l++; } else if(r.o==='A'){ a.w++; h.l++; } else { h.d++; a.d++; } }
+  return {...L, teams:L.teams.map(t=>T[t.id]), fixtures:[], snapshot:{...L.snapshot,gamesPerTeam:L.snapshot.gamesPerTeam}};
+}
+// Final-table check: every club must match the official table, every club must have played every game,
+// and the playoff seeds must be the top nine of each conference by points, wins, goal difference, goals scored.
+function validateFinal(L){
+  const F=finalLeague(L); const errs=validateSnapshot(F); const G=L.snapshot.gamesPerTeam;
+  for(const t of F.teams){ const o=L.officialFinal&&L.officialFinal[t.id];
+    if(!o){ errs.push(t.name+': missing from the official final table'); continue; }
+    const mine=[t.w,t.d,t.l,t.gf,t.ga]; if(mine.join()!==o.join()) errs.push(t.name+': computed '+mine.join('-')+' but the official table says '+o.join('-'));
+    if(t.gp!==G) errs.push(t.name+': '+t.gp+' games played, expected '+G); }
+  const P=L.playoffs; const W=L.format.points.H[0];
+  if(P) for(const g of L.format.groups){ const ord=F.teams.filter(t=>t.group===g.id).sort((a,b)=>((b.w*W+b.d)-(a.w*W+a.d))||(b.w-a.w)||((b.gf-b.ga)-(a.gf-a.ga))||(b.gf-a.gf));
+    const top=ord.slice(0,L.format.qualify).map(t=>t.id); if(top.join()!==P.seeds[g.id].join()) errs.push(g.name+' seeds do not match the final table'); }
+  return {errs,F};
+}
+// ENGINE-END
+
+// PLAYOFF-ENGINE-START
+// ---------- Playoff bracket engine ----------
+// Data shape (P = league.playoffs):
+//   seeds: {East:[id x9 in seed order], West:[...]}
+//   series: [{id, conf, round:'wc'|'r1'|'cs'|'cf'|'cup', type:'single'|'bo3', a, b, from:[sid,sid], games:[{id, date, played:{hg,ag,pk}|null}]}]
+//     a/b are fixed clubs (a = higher seed) or null when they come from earlier series ('from').
+//     Game hosts are derived: bo3 = higher seed hosts G1 and G3; single = higher seed hosts (cup: more regular-season points).
+//     played.pk is the club id that won a shootout, when the game was level after the final whistle.
+//   rules: {wc:'pens', r1:'pens', cs:'et', cf:'et', cup:'et'}  'pens' = straight to a shootout, 'et' = 30 minutes extra time first.
+const ROUNDS=['wc','r1','cs','cf','cup'];
+const ROUND_LABEL={wc:'Wild Card',r1:'Round One',cs:'Conference Semifinals',cf:'Conference Finals',cup:'MLS Cup'};
+function playoffRatings(L,opts){ const R=buildRatings(L,opts); const idx=Object.fromEntries(L.teams.map((t,i)=>[t.id,i])); return {R,idx}; }
+function seedOf(P,id){ for(const c of Object.keys(P.seeds)){ const k=P.seeds[c].indexOf(id); if(k>=0) return {conf:c,seed:k+1}; } return null; }
+// Higher seed: lower seed number in the same conference; across conferences (MLS Cup) more regular-season points, then wins, GD, GF.
+function higher(L,P,x,y){
+  const sx=seedOf(P,x),sy=seedOf(P,y);
+  if(sx&&sy&&sx.conf===sy.conf) return sx.seed<sy.seed?x:y;
+  const T=Object.fromEntries(L.teams.map(t=>[t.id,t])); const W=L.format.points.H[0];
+  const k=t=>[t.w*W+t.d,t.w,t.gf-t.ga,t.gf]; const a=k(T[x]),b=k(T[y]);
+  for(let i=0;i<4;i++){ if(a[i]!==b[i]) return a[i]>b[i]?x:y; } return x;
+}
+// A forced playoff game: 'H' or 'A' (who advances from that game), optionally with an exact 90-minute score 'H:2-1'.
+function parseForcedPO(v){ if(!v) return null; const m=/^([HA])(?::(\d{1,2})-(\d{1,2}))?$/.exec(v); if(!m) return null; return {o:m[1],hg:m[2]!==undefined?+m[2]:null,ag:m[3]!==undefined?+m[3]:null}; }
+function gameHosts(L,P,s,a,b,gi){ const hi=higher(L,P,a,b),lo=hi===a?b:a; if(s.type==='bo3') return gi===1?[lo,hi]:[hi,lo]; return [hi,lo]; }
+// Every game slot gets a stable index so common random numbers line up across scenarios.
+function gameSlots(P){ const out=[]; P.series.forEach(s=>{ const n=s.type==='bo3'?3:1; for(let g=0;g<n;g++) out.push({sid:s.id,g,id:s.id+'-g'+(g+1)}); }); return out; }
+function simulatePlayoffs(L,opts){
+  const P=L.playoffs; const {R,idx}=playoffRatings(L,opts); const n=L.teams.length; const S=opts.sims, seed=opts.seed;
+  const slots=gameSlots(P); const ns=slots.length; const slotIdx=Object.fromEntries(slots.map((s,i)=>[s.id,i]));
+  const sById=Object.fromEntries(P.series.map(s=>[s.id,s])); const nser=P.series.length;
+  const reach={}; ROUNDS.forEach(r=>reach[r]=new Int32Array(n)); const champ=new Int32Array(n);
+  const occN=new Int32Array(nser*n);                 // series k won by club i: occN[k*n+i]
+  const gameWinN=new Int32Array(ns*n), gamePlayed=new Int32Array(ns);
+  const champOf=new Int16Array(S); const slotOutcome=new Int8Array(S*ns).fill(-1); // 0 host advances, 1 visitor advances
+  const forced=opts.forced||{};
+  // Pre-resolve each series' fixed clubs, feeders, rules, real and forced results once.
+  const plan=P.series.map((sr,k)=>({k,sr,a:sr.a?idx[sr.a]:-1,b:sr.b?idx[sr.b]:-1,
+    fa:sr.from&&sr.from[0]?P.series.findIndex(x=>x.id===sr.from[0]):-1, fb:sr.from&&sr.from[1]?P.series.findIndex(x=>x.id===sr.from[1]):-1,
+    et:P.rules[sr.round]==='et', bo3:sr.type==='bo3', round:sr.round,
+    g:[0,1,2].slice(0,sr.type==='bo3'?3:1).map(g=>{ const gid=sr.id+'-g'+(g+1); const real=sr.games&&sr.games[g]&&sr.games[g].played; return {si:slotIdx[gid],real,fc:parseForcedPO(forced[gid])}; })}));
+  const ids=L.teams.map(t=>t.id);
+  // host order per pair is fixed by seeding, so cache it
+  const hostCache=new Map();
+  const hosts=(a,b,sr,g)=>{ const key=a*64+b+(g===1?4096:0)+(sr.type==='bo3'?8192:0); let h=hostCache.get(key); if(!h){ const [x,y]=gameHosts(L,P,sr,ids[a],ids[b],g); h=[idx[x],idx[y]]; hostCache.set(key,h); } return h; };
+  const win=new Int16Array(nser);
+  for(let s=0;s<S;s++){
+    for(const p of plan){
+      const a=p.a>=0?p.a:win[p.fa], b=p.b>=0?p.b:win[p.fb];
+      reach[p.round][a]++; reach[p.round][b]++;
+      let wa=0,wb=0; const need=p.bo3?2:1;
+      for(let g=0;g<p.g.length&&wa<need&&wb<need;g++){
+        const G=p.g[g], si=G.si; const h=hosts(a,b,p.sr,g); const home=h[0],away=h[1]; let adv;
+        if(G.real){ const r=G.real; adv=r.hg>r.ag?home:r.ag>r.hg?away:idx[r.pk]; }
+        else if(G.fc){ adv=G.fc.o==='H'?home:away; }
+        else{
+          const rnd=subRng(seed,s,5000+si);
+          const lh=R.avg*R.att[home]*R.def[away]*R.h, la=R.avg*R.att[away]*R.def[home]*R.a;
+          let hg=poisson(lh,rnd), ag=poisson(la,rnd);
+          if(hg===ag&&p.et){ hg+=poisson(lh/3,rnd); ag+=poisson(la/3,rnd); }
+          adv=hg>ag?home:ag>hg?away:(rnd()<0.5?home:away);
+        }
+        if(adv===a) wa++; else wb++;
+        gamePlayed[si]++; gameWinN[si*n+adv]++; slotOutcome[s*ns+si]=adv===home?0:1;
+      }
+      const w=wa>wb?a:b; win[p.k]=w; occN[p.k*n+w]++;
+      if(p.round==='cup'){ champ[w]++; champOf[s]=w; }
+    }
+  }
+  // Friendly views keyed by club id for the page
+  const occ={}; P.series.forEach((sr,k)=>{ occ[sr.id]={}; for(let i=0;i<n;i++) if(occN[k*n+i]) occ[sr.id][ids[i]]=occN[k*n+i]; });
+  const gameWin=slots.map((_,si)=>{ const o={}; for(let i=0;i<n;i++) if(gameWinN[si*n+i]) o[ids[i]]=gameWinN[si*n+i]; return o; });
+  return {S,n,slots,reach,champ,occ,gameWin,gamePlayed,champOf,slotOutcome,sById};
+}
+// Exact bracket state from games already played: who is through, who is out, and what each open game looks like.
+function playoffState(L,P,forced){
+  const out={}, through={}, alive=new Set(), elim=new Set(); forced=forced||{};
+  P.seeds.East.concat(P.seeds.West).forEach(id=>alive.add(id));
+  const open=[];
+  for(const sr of P.series){
+    const a=sr.a??through[sr.from[0]]??null, b=sr.b??through[sr.from[1]]??null;
+    let wa=0,wb=0; const need=sr.type==='bo3'?2:1; const games=sr.type==='bo3'?3:1; const log=[];
+    for(let g=0;g<games;g++){
+      const gm=sr.games&&sr.games[g]; const gid=sr.id+'-g'+(g+1);
+      if(wa>=need||wb>=need) break;
+      if(!a||!b){ log.push({gid,g,pending:true,date:gm&&gm.date}); continue; }
+      const [home,away]=gameHosts(L,P,sr,a,b,g);
+      if(gm&&gm.played){ const r=gm.played; const adv=r.hg>r.ag?home:r.ag>r.hg?away:r.pk; if(adv===a) wa++; else wb++; log.push({gid,g,home,away,played:r,adv,date:gm.date}); continue; }
+      const fc=parseForcedPO(forced[gid]);
+      if(fc){ const adv=fc.o==='H'?home:away; if(adv===a) wa++; else wb++; log.push({gid,g,home,away,forced:fc,adv,date:gm&&gm.date}); continue; }
+      log.push({gid,g,home,away,open:true,date:gm&&gm.date}); open.push({gid,sid:sr.id,round:sr.round,g,home,away,date:gm&&gm.date,ifNeeded:sr.type==='bo3'&&g===2});
+    }
+    let w=null; if(a&&b&&(wa>=need||wb>=need)){ w=wa>wb?a:b; const l=w===a?b:a; through[sr.id]=w; elim.add(l); alive.delete(l); }
+    out[sr.id]={a,b,wa,wb,winner:w,log};
+  }
+  return {series:out,open,alive,elim,champion:through.cup||null};
+}
+// PLAYOFF-ENGINE-END
+
+// ---------- App state and rendering ----------
+// Two views over one league: 'po' (MLS Cup Playoffs odds from the final table) and 'dd' (Decision Day replay).
+const PREVIEW=/*PREVIEW*/false;
+const state={leagueId:'mls-2026',view:'po',focus:'LA',poFocus:'LAFC',model:'ratings',homeEdge:10,sims:20000,seed:20261031,
+  forced:{},picks:{},fxOrder:'date',gmOrder:'date',res:null,poRes:null,poSt:null,poConv:{}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Zero simulated successes is not elimination, so the simulation alone never prints 0% or 100%;
+// only exact arithmetic or the real bracket can (see sure() and poPct()).
+function pct(p){ if(p===null||p===undefined) return '–'; if(p<=0) return '<0.1%'; if(p>=1) return '>99.9%'; if(p>0.9995) return '>99.9%'; if(p<0.0005) return '<0.1%'; if(p<0.1||p>0.9) return (p*100).toFixed(1)+'%'; return Math.round(p*100)+'%'; }
+function sure(p,status){ if(status==='in') return '100%'; if(status==='out') return '0%'; return pct(p); }
+function fmtWhen(iso){ try{ return new Date(iso).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}); }catch(e){ return iso; } }
+function fmtDay(iso){ try{ return new Date(iso).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric'}); }catch(e){ return iso; } }
+function fmtDate(iso){ try{ return new Date(iso).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}); }catch(e){ return iso; } }
+function pctAt(p){ return Math.round(p*1000)/10; }
+const SHORT={NSH:'Nashville',NE:'New England',MIA:'Miami',CHI:'Chicago',CLT:'Charlotte',PHI:'Philadelphia',CIN:'Cincinnati',CLB:'Columbus',ORL:'Orlando',RBNY:'Red Bulls',NYC:'NYCFC',TOR:'Toronto',DC:'D.C. United',ATL:'Atlanta',MTL:'Montréal',
+  VAN:'Vancouver',DAL:'Dallas',SJ:'San Jose',STL:'St. Louis',HOU:'Houston',LAFC:'LAFC',LA:'LA Galaxy',COL:'Colorado',SEA:'Seattle',RSL:'Real Salt Lake',POR:'Portland',SD:'San Diego',MIN:'Minnesota',ATX:'Austin',SKC:'Sporting KC'};
+const short=id=>SHORT[id]||id;
+function league(){ return LEAGUES.find(l=>l.id===state.leagueId); }
+
+// ---------- Share links and view routing ----------
+// Plain names route views everywhere: #playoffs, #decision-day.
+// The full site also carries scenarios: #v=po&club=NSH&pick=wcE-g1.ORL  and  #v=dd&club=LA&set=f17.H.2-1 (old links without v= open the replay).
+function readHash(){
+  const L=league(); if(!L||L.status!=='live') return false; const h=(location.hash||'').replace(/^#/,'');
+  if(h==='playoffs'){ const ch=state.view!=='po'; state.view='po'; return ch; }
+  if(h==='decision-day'){ const ch=state.view!=='dd'; state.view='dd'; return ch; }
+  if(!h||h.indexOf('=')<0) return false;
+  const q=new URLSearchParams(h); let changed=false; const v=q.get('v')||(q.get('set')?'dd':null);
+  if(v==='po'||v==='dd'){ state.view=v; changed=true; }
+  const club=q.get('club');
+  if(state.view==='dd'){
+    if(club&&L.teams.some(t=>t.id===club)){ state.focus=club; changed=true; }
+    const set=q.get('set'); if(set){ const fx=new Set(L.fixtures.map(f=>f.id)); const forced={};
+      for(const part of set.split(',')){ const [id,o,sc]=part.split('.'); const val=o+(sc?':'+sc:''); if(fx.has(id)&&parseForced(val)) forced[id]=val; }
+      state.forced=forced; changed=true; }
+  } else {
+    const seeded=L.playoffs.seeds.East.concat(L.playoffs.seeds.West);
+    if(club&&seeded.includes(club)){ state.poFocus=club; changed=true; }
+    const pick=q.get('pick'); if(pick!==null){ const picks={}; for(const part of pick.split(',')){ const [gid,c]=part.split('.'); if(gid&&c&&seeded.includes(c)) picks[gid]=c; } state.picks=picks; changed=true; }
+  }
+  return changed;
+}
+function hashFor(){
+  if(PREVIEW) return state.view==='dd'?'#decision-day':'#playoffs';
+  if(state.view==='dd'){ const parts=Object.entries(state.forced).map(([id,v])=>{ const [o,sc]=v.split(':'); return id+'.'+o+(sc?'.'+sc:''); });
+    return '#v=dd&club='+encodeURIComponent(state.focus)+(parts.length?'&set='+parts.join(','):''); }
+  const parts=Object.entries(state.picks).map(([g,c])=>g+'.'+c);
+  return '#v=po&club='+encodeURIComponent(state.poFocus)+(parts.length?'&pick='+parts.join(','):'');
+}
+function writeHash(){ try{ if(location.hash!==hashFor()) history.replaceState(null,'',hashFor()); }catch(e){} }
+function bindShare(L,text){
+  const sb=$('#shareBtn'); if(!sb) return; sb.addEventListener('click',async()=>{ writeHash(); const url=location.href; const msg=$('#shareMsg');
+    try{ if(navigator.share){ await navigator.share({title:'Berthbound',text,url}); return; } await navigator.clipboard.writeText(url); if(msg) msg.textContent='Link copied.'; }
+    catch(e){ if(e&&e.name==='AbortError') return; if(msg) msg.textContent='Copy this link: '+url; } });
+}
+
+// ---------- Shared chrome ----------
+function renderNav(){
+  const live=LEAGUES.filter(l=>l.status==='live'); $('#leagueNav').hidden=live.length<2;
+  $('#leagueNav').innerHTML=live.map(l=>`<button type="button" data-league="${l.id}" aria-pressed="${l.id===state.leagueId}" class="${l.status}">${esc(l.name)}</button>`).join('');
+}
+function renderViews(L){
+  const box=$('#views'); if(!box) return; const has=!!L.playoffs;
+  box.hidden=!has; if(!has) return;
+  const tabs=[['po','Cup Playoffs'],['dd','Decision Day replay']];
+  box.innerHTML=tabs.map(([k,lbl])=>`<button type="button" role="tab" id="tab-${k}" aria-selected="${state.view===k}" aria-controls="app" data-view="${k}">${esc(lbl)}</button>`).join('');
+  box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ if(state.view===b.dataset.view) return; state.view=b.dataset.view; ensureRun(); render(); window.scrollTo&&window.scrollTo({top:0}); }));
+}
+function controlsCommon(){
+  return `<div class="ctl"><label for="modelSel">Match model</label><select id="modelSel"><option value="ratings" ${state.model==='ratings'?'selected':''}>Strength from goals for and against</option><option value="even" ${state.model==='even'?'selected':''}>Every club equal (home edge only)</option></select></div>
+    <div class="ctl"><label for="edgeRng">Home edge <span class="num" id="edgeVal">${state.homeEdge}%</span></label><div class="row"><input type="range" id="edgeRng" min="0" max="30" step="1" value="${state.homeEdge}"></div></div>
+    <div class="ctl"><label for="simsSel">Simulations</label><select id="simsSel">${[5000,20000,50000].map(v=>`<option value="${v}" ${v===state.sims?'selected':''}>${v.toLocaleString('en-US')}</option>`).join('')}</select></div>`;
+}
+function bindCommon(){
+  $('#modelSel').addEventListener('change',e=>{ state.model=e.target.value; rerunAll(); render(); });
+  $('#edgeRng').addEventListener('input',e=>{ $('#edgeVal').textContent=e.target.value+'%'; });
+  $('#edgeRng').addEventListener('change',e=>{ state.homeEdge=+e.target.value; rerunAll(); render(); });
+  $('#simsSel').addEventListener('change',e=>{ state.sims=+e.target.value; rerunAll(); render(); });
+  $('#rerunBtn').addEventListener('click',()=>{ state.seed=(state.seed*31+7)%2147483647; rerunAll(); render(); });
+}
+function shareBtn(){ return PREVIEW?'':`<button type="button" id="shareBtn">Share this scenario</button>`; }
+
+// ---------- Runs ----------
+function run(){ const L=league(); if(L.status!=='live') return; L._errs=validateSnapshot(L); if(L._errs.length){ state.res=null; return; } state.res=simulate(L,{model:state.model,homeEdge:state.homeEdge,sims:state.sims,seed:state.seed,forced:state.forced}); }
+function fin(L){ if(!L._fin) L._fin=validateFinal(L); return L._fin; }
+// Picks are stored as the club that advances from a game; the engine wants H or A for that game's host.
+// Hosts depend on earlier picks (who won the Wild Card decides Round One), so resolve in passes until stable.
+function resolvePicks(F,P){
+  let conv={}, st=null;
+  for(let it=0;it<10;it++){
+    st=playoffState(F,P,conv); const next={};
+    for(const sr of P.series){ for(const e of st.series[sr.id].log){ const c=state.picks[e.gid]; if(!c||!e.home||e.played) continue; if(c===e.home) next[e.gid]='H'; else if(c===e.away) next[e.gid]='A'; } }
+    if(JSON.stringify(next)===JSON.stringify(conv)) break; conv=next;
+  }
+  st=playoffState(F,P,conv);
+  for(const k of Object.keys(state.picks)) if(!(k in conv)) delete state.picks[k];
+  return {conv,st};
+}
+function runPO(){
+  const L=league(); if(!L.playoffs){ state.poRes=null; return; } const {errs,F}=fin(L); if(errs.length){ state.poRes=null; return; }
+  const {conv,st}=resolvePicks(F,L.playoffs); state.poConv=conv; state.poSt=st;
+  state.poRes=simulatePlayoffs(F,{model:state.model,homeEdge:state.homeEdge,sims:state.sims,seed:state.seed,forced:conv});
+}
+function ensureRun(){ if(state.view==='dd'){ if(!state.res) run(); } else if(!state.poRes) runPO(); }
+function rerunAll(){ state.res=null; state.poRes=null; ensureRun(); }
+
+function render(){
+  const L=league(); renderNav(); renderViews(L);
+  if(L.status!=='live'){ $('#asof').textContent='Format spec ready, data not loaded'; $('#app').innerHTML=renderPlanned(L); return; }
+  if(state.view==='dd'||!L.playoffs) renderDD(L); else renderPO(L);
+}
+
+// ===================== Playoffs view =====================
+function seedLabel(P,id){ const s=seedOf(P,id); return s?s.conf[0]+s.seed:''; }
+function gameInfo(P,sid,g){ const sr=P.series.find(x=>x.id===sid); const gm=sr&&sr.games&&sr.games[g]; return gm||{}; }
+function gameWhen(gm,full){ return gm.date?(full?fmtWhen(gm.date):fmtDay(gm.date)):(gm.day||''); }
+function poLev(res,si,fi){ const ns=res.slots.length; const c=[0,0],k=[0,0]; for(let s=0;s<res.S;s++){ const o=res.slotOutcome[s*ns+si]; if(o<0) continue; c[o]++; if(res.champOf[s]===fi) k[o]++; } return {p:[c[0]?k[0]/c[0]:null,c[1]?k[1]/c[1]:null],played:c[0]+c[1]}; }
+function roundOf(st,P,id){ // deepest round the club has a confirmed place in
+  let best=null; for(const sr of P.series){ const s=st.series[sr.id]; if(s.a===id||s.b===id) best=sr.round; } return best; }
+function poPct(p,id,round,st,P){
+  if(st.elim.has(id)) return '0%';
+  if(round==='champ'){ if(st.champion===id) return '100%'; return pct(p); }
+  const placed=roundOf(st,P,id); if(placed&&ROUNDS.indexOf(placed)>=ROUNDS.indexOf(round)) return '100%';
+  return pct(p);
+}
+function poHeadline(L,F,P,res,st){
+  const idx=Object.fromEntries(F.teams.map((t,i)=>[t.id,i]));
+  if(st.champion) return {h:`${short(st.champion)} win MLS Cup`,top:[]};
+  const top=P.seeds.East.concat(P.seeds.West).filter(id=>!st.elim.has(id)).map(id=>({id,p:res.champ[idx[id]]/res.S})).sort((a,b)=>b.p-a.p);
+  const [a,b]=top; let h;
+  if(a.p>=0.3&&a.p+b.p>=0.5) h=`${short(a.id)} and ${short(b.id)}, then the field`;
+  else if(a.p>=0.3) h=`${short(a.id)}, then the field`;
+  else h=`${short(a.id)} lead an open field`;
+  return {h,top};
+}
+function poStage(P,st){
+  const played=P.series.some(sr=>(sr.games||[]).some(g=>g.played));
+  if(st.champion) return 'Final';
+  if(!played) return 'Before the Wild Card';
+  for(const r of ROUNDS){ const live=P.series.filter(sr=>sr.round===r).some(sr=>!st.series[sr.id].winner); if(live) return ROUND_LABEL[r]+' under way'; }
+  return 'Under way';
+}
+function renderPOSnap(L,F,P,errs){
+  const box=$('#snap');
+  if(errs.length){ box.innerHTML=`<div class="snap bad"><b>Odds paused: the final table failed its data check.</b> <span>${esc(errs[0])}${errs.length>1?` (and ${errs.length-1} more)`:''}</span></div>`; return; }
+  const anyPlayed=P.series.some(sr=>(sr.games||[]).some(g=>g.played));
+  const started=Date.now()>=Date.parse(P.firstKickoff);
+  if(started&&!anyPlayed){ box.innerHTML=`<div class="snap warn"><b>Odds as of ${esc(fmtDate(P.asOf))}, before any playoff game. Playoff results are not loaded yet.</b> <span>The Wild Card kicked off ${esc(fmtWhen(P.firstKickoff))}. These odds are from before the first game; set results below to bring the bracket up to date, or check back once the scores are in.</span></div>`; return; }
+  box.innerHTML=`<div class="snap"><b>Odds as of ${esc(fmtDate(P.asOf))}.</b> <span>${anyPlayed?'Results through the latest game are loaded.':'The bracket is set and no playoff games have been played.'}</span> <span>First kickoff ${esc(fmtWhen(P.firstKickoff))}.</span></div>`;
+}
+function renderPO(L){
+  const {errs,F}=fin(L); const P=L.playoffs;
+  $('#asof').textContent='Data as of '+fmtDate(P.asOf)+(P.roundDates.wc?' · Wild Card '+P.roundDates.wc:'');
+  renderPOSnap(L,F,P,errs);
+  if(errs.length||!state.poRes){ $('#app').innerHTML=`<p class="method">Odds will return once the final table passes its data check.</p>`; return; }
+  const res=state.poRes, st=state.poSt; const idx=Object.fromEntries(F.teams.map((t,i)=>[t.id,i]));
+  const seeded=P.seeds.East.concat(P.seeds.West); if(!seeded.includes(state.poFocus)) state.poFocus=P.seeds.West[0];
+  const fid=state.poFocus, fi=idx[fid], ft=F.teams[fi];
+  const {h,top}=poHeadline(L,F,P,res,st);
+  const sh=P.shield, shT=F.teams[idx[sh]], W=L.format.points.H[0];
+  const shPts=shT.w*W+shT.d;
+  const nPicks=Object.keys(state.picks).length;
+  const lead=top.length?`${short(top[0].id)} win MLS Cup in ${pct(top[0].p)} of ${res.S.toLocaleString('en-US')} simulated playoffs, ${short(top[1].id)} in ${pct(top[1].p)}.`:'';
+  const standfirst=`The regular season is done. ${shT.name} won the Supporters’ Shield with ${shPts} points, a league record, and the eighteen-club bracket is set. ${lead} ${nPicks?`That includes the ${nPicks} result${nPicks>1?'s':''} you picked.`:'Pick who advances from any Wild Card or Round One game and the whole bracket recomputes.'}`;
+  const tiles=[['r1','Round One',P.roundDates.r1],['cs','Conf. semifinal',P.roundDates.cs],['cf','Conf. final',P.roundDates.cf],['cup','MLS Cup final',P.roundDates.cup],['champ','Lifts the Cup','Wins the final']];
+  const tileVal=k=>{ const p=k==='champ'?res.champ[fi]/res.S:res.reach[k][fi]/res.S; return {p,txt:poPct(p,fid,k,st,P)}; };
+  let html=`<div class="hero pohero"><div class="story"><div><div class="kicker">MLS · Cup Playoffs 2026 · ${esc(poStage(P,st))}</div><h1>${esc(h)}</h1><p class="standfirst">${esc(standfirst)}</p></div>
+    <div><div class="pick"><label for="poFocusSel">Follow</label><select id="poFocusSel">${['East','West'].map(c=>`<optgroup label="${c}ern Conference">${P.seeds[c].map((id,k)=>`<option value="${id}" ${id===fid?'selected':''}>${k+1}. ${esc(F.teams[idx[id]].name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    <div class="tiles">${tiles.map(([k,lbl,sub],i)=>{ const v=tileVal(k); return `<div class="tile ${i===4?'red':''}"><div class="lbl">${esc(lbl)}</div><div class="val num">${v.txt}</div><div class="sub">${esc(sub||(st.elim.has(fid)?'Eliminated':'Dec 18'))}</div></div>`; }).join('')}</div></div></div>
+    ${renderCupOdds(L,F,P,res,st,idx)}</div>`;
+  html+=`<div class="controls">${controlsCommon()}<div class="actions">${shareBtn()}<button type="button" id="rerunBtn">Reshuffle</button><button type="button" id="clearPicks" class="btn-primary" ${nPicks?'':'disabled'}>Clear picks${nPicks?` (${nPicks})`:''}</button></div></div>`;
+  html+=`<section><div class="sechead"><h2>The bracket</h2><div class="sub">Each card shows who wins that matchup, from ${res.S.toLocaleString('en-US')} simulated playoffs. <span id="shareMsg" class="msg" aria-live="polite"></span></div></div>
+    <div class="bracket">${['East','West'].map(c=>renderBracketConf(L,F,P,res,st,c,fid)).join('')}</div>${renderCupCard(L,F,P,res,st,fid)}</section>`;
+  html+=`<section><div class="sechead"><h2>Pick the next games</h2><div class="ctl"><label for="gmOrder">Order</label><select id="gmOrder"><option value="date" ${state.gmOrder==='date'?'selected':''}>By date</option><option value="lev" ${state.gmOrder==='lev'?'selected':''}>By swing for ${esc(short(fid))}</option></select></div></div>
+    ${renderGames(L,F,P,res,st,idx,fid)}</section>`;
+  html+=`<section><div class="sechead"><h2>Final regular-season table</h2><div class="sub">34 games each · click a playoff club to follow it</div></div><div class="confs">${L.format.groups.map(g=>renderFinalConf(L,F,P,g,fid)).join('')}</div>
+    <div class="legend">Solid line: playoff cut (top 9). Dashed line: Wild Card cut (top 7). Ties broken by points, wins, goal difference, then goals scored.</div></section>`;
+  html+=`<p class="method"><b>How the playoff odds are made.</b> Every game left is simulated from the final regular-season table: a club’s attack is its goals scored per game relative to the league, its defense its goals allowed per game, both shrunk 15% toward average, and the host gets the home edge above. The Wild Card and Round One follow MLS rules, so a draw after 90 minutes goes straight to a penalty shootout; from the conference semifinals on, a draw gets 30 minutes of extra time first. The model treats a shootout as a coin flip. The higher seed hosts (Games 1 and 3 in the best-of-three Round One), and MLS Cup goes to the finalist with the better regular-season record. A club’s odds are the share of simulated playoffs in which it gets that far. A pick fixes who advances from that game in every simulated playoff, and every other game reuses the same random draws, so what moves comes from your pick, not reshuffled luck. Simulation noise: a figure near 50% can move about ${(196*Math.sqrt(0.25/res.S)).toFixed(1)} points on a reshuffle; the model itself is a bigger source of error than that.</p>
+    <p class="source">${esc(L.playoffSources)}</p>`;
+  $('#app').innerHTML=html; bindPO(L);
+}
+function renderCupOdds(L,F,P,res,st,idx){
+  const rows=P.seeds.East.concat(P.seeds.West).map(id=>({id,p:res.champ[idx[id]]/res.S,out:st.elim.has(id)})).sort((a,b)=>(a.out-b.out)||(b.p-a.p));
+  const dom=Math.max(0.1,Math.ceil(Math.max(...rows.map(r=>r.p))*10)/10);
+  return `<div class="cupodds" aria-label="MLS Cup odds by club"><div class="ct">Who lifts MLS Cup</div><div class="cs">Chance to win it all · tap a club to follow it</div>
+    ${rows.map(r=>`<button type="button" class="cuprow ${r.out?'gone':''}" data-club="${r.id}" aria-current="${r.id===state.poFocus}"><span class="sd">${seedLabel(P,r.id)}</span><span class="nm">${esc(short(r.id))}</span><span class="bar"><i class="${seedOf(P,r.id).conf==='East'?'e':''}" style="--w:${(r.p/dom*100).toFixed(1)}%"></i></span><span class="pv num">${r.out?'Out':poPct(r.p,r.id,'champ',st,P)}</span></button>`).join('')}
+    <div class="cupnote">Dark bars West, light bars East. Seed shown as conference and number.</div></div>`;
+}
+function sideRow(P,id,p,cls,sub,txt){ return `<div class="side ${cls}"><span class="sd num">${esc(seedLabel(P,id))}</span><span class="nm">${esc(short(id))}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="pv num" style="--p:${pctAt(Math.min(1,p))}%">${txt||pct(p)}</span></div>`; }
+function seriesCard(L,F,P,res,st,sr,fid,pos){
+  const s=st.series[sr.id], occ=res.occ[sr.id]||{}, S=res.S;
+  const first=(sr.games||[])[0]||{};
+  const when=sr.type==='bo3'?'Best of 3 · from '+gameWhen(first,false):gameWhen(first,false);
+  const anyPick=s.log.some(e=>e.forced);
+  const score=sr.type==='bo3'&&(s.wa||s.wb)?`${s.wa}-${s.wb}`:'';
+  let rows;
+  if(s.a&&s.b){
+    const hi=higher(F,P,s.a,s.b), lo=hi===s.a?s.b:s.a;
+    rows=[hi,lo].map(id=>{ const won=s.winner===id, lost=s.winner&&!won; const p=s.winner?(won?1:0):(occ[id]||0)/S;
+      const wins=id===s.a?s.wa:s.wb; const sub=sr.type==='bo3'&&(s.wa||s.wb)?`${wins} win${wins===1?'':'s'}`:(id===hi&&!s.winner?'hosts':'');
+      return sideRow(P,id,p,[id===fid?'focus':'',lost?'lost':''].join(' '),sub,s.winner?(won?'Through':'Out'):null); }).join('');
+  } else {
+    const cand=Object.entries(occ).sort((a,b)=>b[1]-a[1]); const shown=cand.slice(0,3);
+    rows=shown.map(([id,c])=>sideRow(P,id,c/S,['tbd',id===fid?'focus':''].join(' '),'')).join('');
+    if(cand.length>3) rows+=`<div class="meta" style="margin:4px 0 0">+${cand.length-3} more could win it</div>`;
+  }
+  const head=s.a&&s.b?'Who advances':'Likeliest winners';
+  return `<div class="scard ${s.winner?'done':''}" style="${pos}"><div class="meta"><span>${esc(when)}</span><span>${esc(score?'Series '+score:anyPick?'Your pick':head)}</span></div>${rows}</div>`;
+}
+function renderBracketConf(L,F,P,res,st,c,fid){
+  const l=c[0]; const S=id=>P.series.find(x=>x.id===id);
+  const D=P.roundDates;
+  const heads=[['Wild Card',D.wc],['Round One','Best of 3 · '+D.r1],['Conf. Semifinals',D.cs],['Conf. Final',D.cf]];
+  let g=heads.map(([t,d],i)=>`<div class="bhead" style="grid-column:${i+1};grid-row:1">${esc(t)}<small>${esc(d)}</small></div>`).join('');
+  g+=seriesCard(L,F,P,res,st,S('wc'+l),fid,'grid-column:1;grid-row:2');
+  ['1','4','3','2'].forEach((k,i)=>{ g+=seriesCard(L,F,P,res,st,S('r1'+l+k),fid,`grid-column:2;grid-row:${i+2}`); });
+  g+=seriesCard(L,F,P,res,st,S('cs'+l+'1'),fid,'grid-column:3;grid-row:2 / span 2');
+  g+=seriesCard(L,F,P,res,st,S('cs'+l+'2'),fid,'grid-column:3;grid-row:4 / span 2');
+  g+=seriesCard(L,F,P,res,st,S('cf'+l),fid,'grid-column:4;grid-row:2 / span 4');
+  return `<div class="bconf"><h3>${c}ern Conference<span>${esc(short(P.seeds[c][0]))} is the No. 1 seed</span></h3><div class="bscroll"><div class="bgrid">${g}</div></div></div>`;
+}
+function renderCupCard(L,F,P,res,st,fid){
+  const S=res.S; const fin=sid=>{ const s=st.series[sid]; if(s.winner) return [[s.winner,S]]; return Object.entries(res.occ[sid]||{}).sort((a,b)=>b[1]-a[1]).slice(0,3); };
+  const list=(sid,cls)=>`<div class="fin ${cls}"><b>${sid==='cfE'?'From the East':'From the West'}</b>${fin(sid).map(([id,c])=>sideRow(P,id,c/S,id===fid?'focus':'','',null)).join('')}</div>`;
+  const cup=st.series.cup;
+  const mid=cup.winner?`${esc(short(cup.winner))} win MLS Cup`:`MLS Cup<small>${esc(P.roundDates.cup)} · the finalist with the better record hosts</small>`;
+  return `<div class="cupcard">${list('cfE','')}<div class="mid">${mid}</div>${list('cfW','r')}</div>`;
+}
+function gameRows(F,P,st){ // every game you can still pick, plus the ones you picked
+  const out=[];
+  for(const sr of P.series){ for(const e of st.series[sr.id].log){ if(!(e.open||e.forced)||e.played) continue; out.push({gid:e.gid,sid:sr.id,round:sr.round,g:e.g,home:e.home,away:e.away,gm:gameInfo(P,sr.id,e.g),bo3:sr.type==='bo3'}); } }
+  const t=r=>{ if(r.gm.date) return Date.parse(r.gm.date); const m=/([A-Z][a-z]{2}) (\d+)/.exec(r.gm.day||P.roundDates[r.round]||''); return (m?Date.parse(m[1]+' '+m[2]+', 2026 12:00 UTC'):9e15)+r.g*1e6; };
+  return out.sort((a,b)=>t(a)-t(b));
+}
+function renderGames(L,F,P,res,st,idx,fid){
+  const rows=gameRows(F,P,st); const fi=idx[fid];
+  if(!rows.length) return `<p class="method">No games left to pick.</p>`;
+  const lab={wc:'Wild Card',r1:'Round One',cs:'Conference Semifinal',cf:'Conference Final',cup:'MLS Cup'};
+  const row=r=>{ const si=res.slots.findIndex(x=>x.id===r.gid); const gp=res.gamePlayed[si]||0; const gw=res.gameWin[si]||{};
+    const ph=gp?(gw[r.home]||0)/gp:0, pa=gp?(gw[r.away]||0)/gp:0; const lv=poLev(res,si,fi); const pick=state.picks[r.gid];
+    const title=lab[r.round]+(r.bo3?`, Game ${r.g+1}${r.g===2?' (if needed)':''}`:'');
+    const verb=r.bo3?'wins':'advances';
+    const lev=pick?`Your pick: ${esc(short(pick))} ${verb}`:st.elim.has(fid)?`${esc(short(fid))} are out`:
+      `${esc(short(fid))} Cup odds: <b>${pct(lv.p[0])}</b> if ${esc(r.home)} ${verb} · <b>${pct(lv.p[1])}</b> if ${esc(r.away)} ${verb}`;
+    const played=r.g===2&&!pick?` · played in ${pct(gp/res.S)} of runs`:'';
+    return `<div class="gm ${pick?'forced':''}"><div class="match">${esc(r.home)} v ${esc(r.away)}<small>${esc(title)} · ${esc(gameWhen(r.gm,true))}</small></div>
+      <div><div class="toggles" role="group" aria-label="Who ${verb} ${esc(r.home)} v ${esc(r.away)}">${[r.home,r.away].map(id=>`<button type="button" data-gid="${r.gid}" data-club="${id}" aria-pressed="${pick===id}" title="${esc(short(id))} ${verb}">${esc(id)}</button>`).join('')}</div>
+      <div class="odds num">${pick?'Set by you':`Odds: ${esc(r.home)} ${Math.round(ph*100)}% · ${esc(r.away)} ${Math.round(pa*100)}%${played}`}</div></div>
+      <div class="lev num">${lev}</div></div>`; };
+  if(state.gmOrder==='lev'){
+    const sw=r=>{ if(state.picks[r.gid]) return -1; const si=res.slots.findIndex(x=>x.id===r.gid); const l=poLev(res,si,fi); return (l.p[0]===null||l.p[1]===null)?0:Math.abs(l.p[0]-l.p[1])*(l.played/res.S); };
+    return `<div class="fxgroup"><h4>Ranked by how much each game moves ${esc(short(fid))}<span>weighted by the chance the game is played</span></h4>${rows.slice().sort((a,b)=>sw(b)-sw(a)).map(row).join('')}</div>`;
+  }
+  const key=r=>r.round==='r1'?(r.g===0?'r1a':'r1b'):r.round;
+  const groups=[['wc','Wild Card',P.roundDates.wc+' · single game, a draw goes straight to penalties'],['r1a','Round One, Game 1','Best of 3 · a draw goes straight to penalties'],['r1b','Round One, Games 2 and 3','Game 3 only if the series is tied 1-1'],['cs','Conference Semifinals',P.roundDates.cs+' · extra time, then penalties'],['cf','Conference Finals',P.roundDates.cf],['cup','MLS Cup',P.roundDates.cup]];
+  return groups.map(([k,t,n])=>{ const rs=rows.filter(r=>key(r)===k); if(!rs.length) return '';
+    const body=`<div class="fxgroup"><h4>${esc(t)}<span>${esc(n)}</span></h4>${rs.map(row).join('')}</div>`;
+    if(k==='r1b'&&!rs.some(r=>state.picks[r.gid])) return `<details class="more"><summary>${esc(t)} (${rs.length} more)</summary>${body}</details>`;
+    return body; }).join('');
+}
+function renderFinalConf(L,F,P,g,fid){
+  const W=L.format.points.H[0];
+  const ord=F.teams.filter(t=>t.group===g.id).map(t=>({t,pts:t.w*W+t.d,gd:t.gf-t.ga})).sort((a,b)=>(b.pts-a.pts)||(b.t.w-a.t.w)||(b.gd-a.gd)||(b.t.gf-a.t.gf));
+  return `<div class="conf"><h3>${esc(g.name)}<span>Top ${L.format.qualify} qualified</span></h3><div class="tablewrap"><table class="fin">
+  <thead><tr><th>#</th><th class="l">Club</th><th>Pts</th><th>W-D-L</th><th>GD</th><th>GF</th><th class="l">Playoffs</th></tr></thead>
+  <tbody>${ord.map((r,k)=>{ const rank=k+1; const seeded=rank<=L.format.qualify;
+    const tag=rank<=7?`<span class="fintag seed">No. ${rank} seed</span>`:seeded?`<span class="fintag wc">Wild Card</span>`:`<span class="fintag">Out</span>`;
+    const cls=[r.t.id===fid?'focus':'',rank===9?'cut':'',rank===7?'cut7':'',seeded?'team':''].filter(Boolean).join(' ');
+    return `<tr class="${cls}" ${seeded?`data-club="${r.t.id}" tabindex="0"`:''}><td class="num">${rank}</td><td class="l club" title="${esc(r.t.name)}">${esc(r.t.name)}</td><td class="num"><b>${r.pts}</b></td><td class="num">${r.t.w}-${r.t.d}-${r.t.l}</td><td class="num">${r.gd>0?'+':''}${r.gd}</td><td class="num">${r.t.gf}</td><td class="l">${tag}${r.t.id===P.shield?'<span class="fintag shield">Shield</span>':''}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+}
+function poScenarioText(L){ const {F}=fin(L); const idx=Object.fromEntries(F.teams.map((t,i)=>[t.id,i])); const p=state.poRes?state.poRes.champ[idx[state.poFocus]]/state.poRes.S:null; const n=Object.keys(state.picks).length;
+  return F.teams[idx[state.poFocus]].name+' MLS Cup odds: '+pct(p)+(n?' with '+n+' pick'+(n>1?'s':''):'')+' on Berthbound'; }
+function bindPO(L){
+  bindCommon();
+  const setFocus=id=>{ state.poFocus=id; render(); };
+  $('#poFocusSel').addEventListener('change',e=>setFocus(e.target.value));
+  document.querySelectorAll('.cuprow').forEach(b=>b.addEventListener('click',()=>setFocus(b.dataset.club)));
+  document.querySelectorAll('tr[data-club]').forEach(tr=>{ const go=()=>setFocus(tr.dataset.club); tr.addEventListener('click',go); tr.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }); });
+  $('#gmOrder').addEventListener('change',e=>{ state.gmOrder=e.target.value; render(); });
+  $('#clearPicks').addEventListener('click',()=>{ state.picks={}; runPO(); render(); });
+  document.querySelectorAll('.gm .toggles button').forEach(b=>b.addEventListener('click',()=>{ const g=b.dataset.gid,c=b.dataset.club; if(state.picks[g]===c) delete state.picks[g]; else state.picks[g]=c; runPO(); render(); }));
+  bindShare(L,poScenarioText(L));
+}
+
+// ===================== Decision Day replay view =====================
+function scenarioText(L){
+  const idx=Object.fromEntries(L.teams.map((t,i)=>[t.id,i])); const t=L.teams[idx[state.focus]];
+  const p=state.res?state.res.tierCount[0][idx[state.focus]]/state.res.S:null; const st=statuses(L,state.forced).teams[state.focus];
+  const n=Object.keys(state.forced).length;
+  return t.name+' playoff odds: '+sure(p,st.status)+(n?' with '+n+' result'+(n>1?'s':'')+' set':'')+' on Berthbound';
+}
+function isReal(L){ const r=L.realResults||{}; const k=Object.keys(r); return k.length&&k.length===Object.keys(state.forced).length&&k.every(id=>state.forced[id]===r[id]); }
+function renderSnap(L){
+  const box=$('#snap'); if(!box) return; const sn=L.snapshot; if(!sn){ box.innerHTML=''; return; }
+  const errs=L._errs||[];
+  if(errs.length){ box.innerHTML=`<div class="snap bad"><b>Odds paused: the standings snapshot failed its data check.</b> <span>${esc(errs[0])}${errs.length>1?` (and ${errs.length-1} more)`:''}</span></div>`; return; }
+  const started=Date.now()>=Date.parse(sn.firstKickoff);
+  box.innerHTML=isReal(L)
+    ? `<div class="snap"><b>The real Decision Day.</b> <span>All fifteen final scores are loaded, so this is the table as the season actually ended. Change any result to see what might have been.</span></div>`
+    : started
+    ? `<div class="snap warn"><b>Decision Day replay.</b> <span>The regular season ended on Decision Day, ${esc(fmtWhen(sn.firstKickoff))}. These are the odds as they stood before kickoff; load the real scores or set your own.</span> <span>Standings through ${esc(sn.standingsThrough)}, checked ${esc(fmtWhen(sn.checkedAt))}.</span></div>`
+    : `<div class="snap"><b>Final pregame standings, through ${esc(sn.standingsThrough)}.</b> <span>${esc(sn.note)}</span> <span>Last checked ${esc(fmtWhen(sn.checkedAt))}.</span> <span>First kickoff ${esc(fmtWhen(sn.firstKickoff))}.</span></div>`;
+}
+function renderDD(L){
+  $('#asof').textContent=L.asOf;
+  renderSnap(L);
+  if(!state.res){ $('#app').innerHTML=`<p class="method">Odds will return once the standings pass their data check.</p>`; return; }
+  const res=state.res; const st=statuses(L,state.forced); const idx=Object.fromEntries(L.teams.map((t,i)=>[t.id,i]));
+  const fi=idx[state.focus]; const focusTeam=L.teams[fi];
+  const tiers=L.format.tiers;
+  const tp=k=>res.tierCount[k][fi]/res.S;
+  const lev=leverage(L,res,fi);
+  const real=isReal(L), nf=Object.keys(state.forced).length;
+  let html=`<div class="hero"><div><div class="kicker">${esc(L.kicker)}</div><h1>${esc(L.headline)}</h1><p class="standfirst">${esc(L.standfirst)}</p></div>
+  <div class="tiles">
+    ${tiers.map((t,k)=>`<div class="tile ${k===0&&tp(0)<0.5?'red':''}"><div class="lbl">${esc(focusTeam.id)} · ${esc(t.label)}</div><div class="val num">${k===0?sure(tp(k),st.teams[focusTeam.id].status):pct(tp(k))}</div><div class="sub">${esc(t.desc)}</div></div>`).join('')}
+  </div></div>`;
+  html+=`<div class="controls">
+    <div class="ctl"><label for="focusSel">Focus club</label><select id="focusSel">${L.format.groups.map(g=>`<optgroup label="${esc(g.name)}">${L.teams.filter(t=>t.group===g.id).map(t=>`<option value="${t.id}" ${t.id===state.focus?'selected':''}>${esc(t.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    ${controlsCommon()}
+    <div class="actions">${shareBtn()}<button type="button" id="rerunBtn">Reshuffle</button><button type="button" id="realBtn" ${real?'disabled':''}>${real?'Real scores loaded':'Load the real scores'}</button><button type="button" id="resetBtn" class="btn-primary" ${nf?'':'disabled'}>Clear results${nf?` (${nf})`:''}</button></div>
+  </div>`;
+  html+=`<section><div class="sechead"><h2>Odds for all ${L.teams.length} clubs</h2><div class="sub">${res.S.toLocaleString('en-US')} simulated seasons · click a row to make it the focus club</div></div>
+  <div class="confs">${L.format.groups.map(g=>renderConf(L,g,res,st,idx)).join('')}</div>
+  <div class="legend">Solid line: playoff cut (top 9). Dashed line: Wild Card cut (top 7). Seeds 8 and 9 play the Wild Card game; seeds 1 to 7 go straight to Round One. <span id="shareMsg" class="msg" aria-live="polite"></span></div>
+  <p class="noise">Simulation noise: at ${res.S.toLocaleString('en-US')} seasons a figure near 50% can move by about ${(196*Math.sqrt(0.25/res.S)).toFixed(1)} points either way on a reshuffle. The model itself is a bigger source of error than that. &lt;0.1% means no simulated season got there, not that it is impossible; only the In and Out labels are certain.</p>
+  <div class="legend">${st.shieldLocked?`<b>${esc(L.teams[idx[st.shieldLocked]].name)}</b> has locked up the ${esc(L.format.overall.label)}.`:''}</div></section>`;
+  html+=`<section><div class="sechead"><h2>${esc(focusTeam.name)}: what the last matches decide</h2><div class="sub">Left: where they finish. Right: how each result changes their playoff odds.</div></div>
+  <div class="split"><div>${renderSeedChart(L,res,fi,focusTeam)}</div><div>${renderLeverageChart(L,res,lev,focusTeam)}</div></div></section>`;
+  html+=`<section><div class="sechead"><h2>Decision Day fixtures (${L.fixtures.length})</h2><div class="ctl"><label for="fxOrder">Order</label><select id="fxOrder"><option value="date" ${state.fxOrder==='date'?'selected':''}>By kickoff window</option><option value="lev" ${state.fxOrder==='lev'?'selected':''}>By leverage for ${esc(focusTeam.id)}</option></select></div></div>
+  ${renderFixtures(L,res,lev,focusTeam,idx)}</section>`;
+  html+=`<p class="method"><b>How the odds are made.</b> Each remaining match is simulated from expected goals: a club’s attack is its goals scored per game relative to the league, its defense its goals allowed per game, both shrunk 15% toward average; the home side gets the home edge above. Goals are drawn from a Poisson distribution, points are added to the table, each conference is ranked by points, wins, goal difference and goals scored (coin toss after that), and the share of seasons in which a club lands in each seed is its probability. A forced result keeps a realistic scoreline that matches the result you chose, unless you pick an exact score, which matters because goal difference and goals scored break ties. Every simulated season reuses the same random draws for each match, so when you set one result the change you see comes from that result, not from reshuffled luck elsewhere. The tiebreakers after goals scored (disciplinary points, then away and home goal splits) are not modeled; a coin toss stands in for them. In and Out labels come from exact arithmetic, not the simulation, and count the results you set as played: In means at most eight rivals can still finish ahead even if the club loses out; Out means nine rivals are ahead even if it wins out.</p>
+  <p class="source">${esc(L.sources)}</p>`;
+  $('#app').innerHTML=html; bindDD(L);
+}
+function renderConf(L,g,res,st,idx){
+  const tiers=L.format.tiers; const W=L.format.points.H[0];
+  const teams=L.teams.filter(t=>t.group===g.id).map(t=>{ const i=idx[t.id]; return {t,i,pts:t.w*W+t.d,gd:t.gf-t.ga,s:st.teams[t.id],p:tiers.map((_,k)=>res.tierCount[k][i]/res.S)}; });
+  teams.sort((a,b)=>(b.pts-a.pts)||(b.t.w-a.t.w)||(b.gd-a.gd)||(b.t.gf-a.t.gf));
+  const cut=L.format.cutlines||[];
+  return `<div class="conf"><h3>${esc(g.name)}<span>Top ${L.format.qualify} qualify</span></h3><div class="tablewrap"><table>
+  <thead><tr><th>#</th><th class="l">Club</th><th>GP</th><th>Pts</th><th>W-D-L</th><th>GD</th><th>Left</th>${tiers.map(t=>`<th>${esc(t.short)}</th>`).join('')}<th class="l">Status</th></tr></thead>
+  <tbody>${teams.map((r,k)=>{ const rank=k+1; const cls=[r.t.id===state.focus?'focus':'',cut[0]===rank?'cut':'',cut[1]===rank?'cut7':''].filter(Boolean).join(' ');
+    const pill=r.s.status==='in'?`<span class="pill in">${r.s.top1?'No. 1 locked':'In'}</span>`:r.s.status==='out'?`<span class="pill out">Out</span>`:`<span class="pill">Alive</span>`;
+    return `<tr class="team ${cls}" data-team="${r.t.id}" tabindex="0"><td class="num">${rank}</td><td class="l club" title="${esc(r.t.name)}">${esc(r.t.name)}</td><td class="num">${r.t.gp}</td><td class="num"><b>${r.pts}</b></td><td class="num">${r.t.w}-${r.t.d}-${r.t.l}</td><td class="num">${r.gd>0?'+':''}${r.gd}</td><td class="num">${r.s.left}</td>
+    ${r.p.map((p,k)=>`<td class="pct num ${k===0&&r.s.status==='out'?'out':''} ${p<0.0005?'zero':''}" style="--p:${pctAt(p)}%">${k===0?sure(p,r.s.status):pct(p)}</td>`).join('')}
+    <td class="l">${pill}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+}
+function renderSeedChart(L,res,fi,team){
+  const q=L.format.qualify; const vals=[]; for(let k=1;k<=q;k++) vals.push({lbl:String(k),p:res.seedCount[fi*(res.gsize+1)+k]/res.S,bad:false});
+  let out=0; for(let k=q+1;k<=res.gsize;k++) out+=res.seedCount[fi*(res.gsize+1)+k]; vals.push({lbl:'Out',p:out/res.S,bad:true});
+  const Wd=560,H=220,m={l:36,r:12,t:16,b:30},iw=Wd-m.l-m.r,ih=H-m.t-m.b; const max=Math.max(0.05,...vals.map(v=>v.p)); const ymax=Math.min(1,Math.ceil(max*10)/10);
+  const bw=iw/vals.length; let svg=`<svg viewBox="0 0 ${Wd} ${H}" width="100%" role="img" aria-label="Seed odds for ${esc(team.name)}">`;
+  const ticks=[0,ymax/2,ymax]; ticks.forEach(tk=>{ const y=m.t+ih-(tk/ymax)*ih; svg+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${y}" y2="${y}" stroke="${tk===0?'var(--fg)':'var(--rule)'}" stroke-width="1"/><text x="${m.l-6}" y="${y-3}" text-anchor="end" font-size="12" fill="var(--muted)">${Math.round(tk*100)}%</text>`; });
+  vals.forEach((v,i)=>{ const h=(v.p/ymax)*ih,x=m.l+i*bw+bw*0.15,y=m.t+ih-h; svg+=`<rect x="${x}" y="${y}" width="${bw*0.7}" height="${Math.max(0,h)}" fill="${v.bad?'var(--red)':'var(--navy)'}"/>`;
+    if(v.p>0.004) svg+=`<text class="halo" x="${x+bw*0.35}" y="${y-5}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">${pct(v.p)}</text>`;
+    svg+=`<text x="${x+bw*0.35}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--muted)">${v.lbl}</text>`; });
+  svg+=`</svg>`;
+  return `<div class="chartbox"><div class="ct">Where ${esc(team.id)} finish</div><div class="cs">Share of simulated seasons ending in each conference seed; red is outside the top ${q}</div>${svg}</div>`;
+}
+function renderLeverageChart(L,res,lev,team){
+  const idx=Object.fromEntries(L.teams.map((t,i)=>[t.id,i]));
+  const base=res.tierCount[0][idx[team.id]]/res.S;
+  const open=lev.filter(r=>!state.forced[L.fixtures[r.f].id]&&r.swing>0.03).sort((a,b)=>b.swing-a.swing).slice(0,8);
+  const set=lev.filter(r=>state.forced[L.fixtures[r.f].id]);
+  const rows=[...open.map(r=>({r,set:false})),...set.map(r=>({r,set:true}))];
+  if(!rows.length) return `<div class="chartbox"><div class="ct">What moves ${esc(team.id)}</div><div class="cs">No open match changes their playoff odds by more than a rounding error.</div></div>`;
+  const Wd=560,rh=44,m={l:118,r:14,t:26,b:8},H=m.t+rows.length*rh+m.b,iw=Wd-m.l-m.r;
+  const x=p=>m.l+p*iw; const clampx=v=>Math.max(m.l+22,Math.min(Wd-m.r-22,v));
+  let svg=`<svg viewBox="0 0 ${Wd} ${H}" width="100%" role="img" aria-label="Leverage of each match on ${esc(team.name)}">`;
+  [0,0.25,0.5,0.75,1].forEach(tk=>{ svg+=`<line x1="${x(tk)}" x2="${x(tk)}" y1="${m.t-6}" y2="${H-m.b}" stroke="var(--rule)" stroke-width="1"/><text x="${x(tk)}" y="${m.t-10}" text-anchor="middle" font-size="11" fill="var(--muted)">${tk*100}%</text>`; });
+  svg+=`<line x1="${x(base)}" x2="${x(base)}" y1="${m.t-6}" y2="${H-m.b}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  rows.forEach((o,k)=>{ const r=o.r; const fx=L.fixtures[r.f]; const y=m.t+k*rh+rh/2;
+    svg+=`<text x="${m.l-8}" y="${y+4}" text-anchor="end" font-size="12" font-weight="600" fill="${o.set?'var(--muted)':'var(--fg)'}">${esc(fx.home)} v ${esc(fx.away)}</text>`;
+    if(o.set){
+      const fc=parseForced(state.forced[fx.id]); const fo=fc.o; const who=(fo==='D'?'Draw':(fo==='H'?fx.home:fx.away)+' win')+(fc.hg!==null?' '+Math.max(fc.hg,fc.ag)+'-'+Math.min(fc.hg,fc.ag):''); const cx=x(base); const right=base<0.55;
+      svg+=`<rect x="${cx-4.5}" y="${y-4.5}" width="9" height="9" fill="var(--muted)"/>`;
+      svg+=`<text class="halo" x="${right?cx+10:cx-10}" y="${y+3}" text-anchor="${right?'start':'end'}" font-size="10" fill="var(--muted)">${esc(who)}, set</text>`;
+      return;
+    }
+    const vals=r.p.filter(v=>v!==null);
+    svg+=`<line x1="${x(Math.min(...vals))}" x2="${x(Math.max(...vals))}" y1="${y}" y2="${y}" stroke="var(--navy)" stroke-width="2"/>`;
+    const labels=[fx.home,'Draw',fx.away]; const pos=r.p.map((p,i)=>({p,i})).filter(q=>q.p!==null).sort((a,b)=>a.p-b.p); const last=pos.length-1;
+    pos.forEach((q,j)=>{ const cx=x(q.p); svg+=`<circle cx="${cx}" cy="${y}" r="5" fill="${q.i===1?'var(--bg)':'var(--navy)'}" stroke="var(--navy)" stroke-width="2"/>`;
+      let tx=cx,ty=y+3,anchor='middle';
+      if(last>0&&j===0){ if(cx>m.l+56){ anchor='end'; tx=cx-9; } else { ty=y-12; tx=clampx(cx); } }
+      else if(last>0&&j===last){ if(cx<Wd-m.r-56){ anchor='start'; tx=cx+9; } else { ty=y-12; tx=clampx(cx); } }
+      else if(last>1){ ty=y+19; tx=clampx(cx); }
+      svg+=`<text class="halo" x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="10" fill="var(--body)">${esc(labels[q.i])} ${Math.round(q.p*100)}%</text>`; });
+  });
+  svg+=`</svg>`;
+  return `<div class="chartbox"><div class="ct">What moves ${esc(team.id)}</div><div class="cs">${esc(team.id)} playoff odds if the match ends in a home win, draw or away win; dashed red line is the current ${pct(base)}. Top ${open.length} open matches by swing${set.length?`, then the ${set.length} you set, pinned to the current line`:''}.</div>${svg}</div>`;
+}
+function renderFixtures(L,res,lev,team,idx){
+  const byF=Object.fromEntries(lev.map(r=>[r.f,r]));
+  const list=L.fixtures.map((f,i)=>({f,i,l:byF[i]}));
+  const name=id=>L.teams[idx[id]].name;
+  const SC={H:['1-0','2-0','2-1','3-0','3-1','3-2','4-0','4-1','4-2','4-3'],D:['0-0','1-1','2-2','3-3'],A:['0-1','0-2','1-2','0-3','1-3','2-3','0-4','1-4','2-4','3-4']};
+  const real=L.realResults||{};
+  const row=o=>{ const f=o.f,p=res.probs[o.i],fc=parseForced(state.forced[f.id]),forced=fc?fc.o:null,score=fc&&fc.hg!==null?fc.hg+'-'+fc.ag:'',winScore=fc&&fc.hg!==null?Math.max(fc.hg,fc.ag)+'-'+Math.min(fc.hg,fc.ag):''; const l=o.l; const lv=l.p;
+    const rr=parseForced(real[f.id]); const isR=rr&&state.forced[f.id]===real[f.id];
+    const opts=SC[forced]?SC[forced].slice():[]; if(score&&!opts.includes(score)) opts.push(score);
+    return `<div class="fx ${forced?'forced':''}" data-fx="${f.id}">
+      <div class="match">${esc(f.home)} v ${esc(f.away)}<small>${esc(name(f.home))} host ${esc(name(f.away))}${rr?` · final ${esc(f.home)} ${rr.hg}-${rr.ag} ${esc(f.away)}`:''}</small></div>
+      <div><div class="toggles" role="group" aria-label="Force result">${[['H',f.home],['D','Draw'],['A',f.away]].map(([k,lbl])=>`<button type="button" data-fx="${f.id}" data-out="${k}" aria-pressed="${forced===k}" title="${k==='D'?'Draw':lbl+' win'}">${esc(lbl)}</button>`).join('')}</div>
+      ${forced?`<select class="scoresel" data-fx="${f.id}" aria-label="Exact score for ${esc(f.home)} v ${esc(f.away)}"><option value="">Any score</option>${opts.map(v=>`<option value="${v}" ${v===score?'selected':''}>${esc(f.home)} ${v} ${esc(f.away)}</option>`).join('')}</select>`:''}
+      <div class="odds num">Pregame odds: ${esc(f.home)} ${Math.round(p[0]*100)}% · draw ${Math.round(p[1]*100)}% · ${esc(f.away)} ${Math.round(p[2]*100)}%</div></div>
+      <div class="lev num">${forced?`${isR?'Real result':'Forced'}: ${forced==='D'?'draw':(forced==='H'?f.home:f.away)+' win'}${winScore?' '+winScore:''}`:`${esc(team.id)} in: <b>${pct(lv[0])}</b> / <b>${pct(lv[1])}</b> / <b>${pct(lv[2])}</b><br>swing ${pct(l.swing)}`}</div>
+    </div>`; };
+  if(state.fxOrder==='lev'){
+    const sorted=list.slice().sort((a,b)=>b.l.swing-a.l.swing);
+    return `<div class="fxgroup"><h4>Ranked by swing in ${esc(team.id)} playoff odds<span>forced matches have no swing</span></h4>${sorted.map(row).join('')}</div>`;
+  }
+  return L.fixtureGroups.map(g=>`<div class="fxgroup"><h4>${esc(g.label)}<span>${esc(g.note)}</span></h4>${list.filter(o=>o.f.grp===g.id).map(row).join('')}</div>`).join('');
+}
+function renderRoadmap(){
+  const planned=LEAGUES.filter(l=>l.status==='planned');
+  return `<section><div class="sechead"><h2>Next up</h2><div class="sub">${planned.length} leagues specced; each needs a standings snapshot and its remaining fixtures to go live</div></div>
+  <div class="roadmap">${planned.map(l=>`<div class="rcard"><h4>${esc(l.name)}</h4><div class="meta">${esc(l.sport)} · engine <b>${esc(l.engine)}</b></div><p>${esc(l.spec.qualify)}</p><dl><dt>Season</dt><dd>${esc(l.spec.season)}</dd><dt>Bye</dt><dd>${esc(l.spec.bye)}</dd><dt>Model</dt><dd>${esc(l.spec.model)}</dd><dt>Note</dt><dd>${esc(l.spec.note)}</dd></dl></div>`).join('')}</div></section>`;
+}
+function renderPlanned(L){
+  return `<div class="planned-note"><h3>${esc(L.name)} is specced, not loaded</h3><p>Engine: <code>${esc(L.engine)}</code>. ${esc(L.spec.qualify)}. ${esc(L.spec.note)}</p></div>${renderRoadmap()}`;
+}
+function bindDD(L){
+  bindCommon();
+  $('#focusSel').addEventListener('change',e=>{ state.focus=e.target.value; render(); });
+  $('#resetBtn').addEventListener('click',()=>{ state.forced={}; run(); render(); });
+  $('#realBtn').addEventListener('click',()=>{ state.forced={...(L.realResults||{})}; run(); render(); });
+  $('#fxOrder').addEventListener('change',e=>{ state.fxOrder=e.target.value; render(); });
+  document.querySelectorAll('tr.team').forEach(tr=>{ const go=()=>{ state.focus=tr.dataset.team; render(); }; tr.addEventListener('click',go); tr.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }); });
+  document.querySelectorAll('.fx .toggles button').forEach(b=>b.addEventListener('click',()=>{ const id=b.dataset.fx,o=b.dataset.out; const cur=parseForced(state.forced[id]); if(cur&&cur.o===o) delete state.forced[id]; else state.forced[id]=o; run(); render(); }));
+  document.querySelectorAll('.scoresel').forEach(sel=>sel.addEventListener('change',()=>{ const id=sel.dataset.fx; const cur=parseForced(state.forced[id]); if(!cur) return; state.forced[id]=cur.o+(sel.value?':'+sel.value:''); run(); render(); }));
+  bindShare(L,scenarioText(L));
+}
+
+// ---------- Boot ----------
+try{ const saved=JSON.parse(localStorage.getItem('cutline-state')||'null'); if(saved){ if(saved.focus) state.focus=saved.focus; if(saved.poFocus) state.poFocus=saved.poFocus; } }catch(e){}
+readHash();
+const _render=render; render=function(){ _render(); writeHash(); try{ localStorage.setItem('cutline-state',JSON.stringify({focus:state.focus,poFocus:state.poFocus})); }catch(e){} };
+window.addEventListener('hashchange',()=>{ if(location.hash!==hashFor()&&readHash()){ rerunAll(); render(); } });
+ensureRun(); render();
+</script>
+
+<footer class="sitefoot">
+    <p>Berthbound is an independent fan project. It is not affiliated with, endorsed by or sponsored by Major League Soccer or any league or club. Team names are used only to identify them. Odds are model estimates for entertainment and analysis, not betting advice.</p>
+</footer>
+<style>.sitefoot{max-width:1360px;margin:32px auto 0;border-top:1px solid var(--rule);padding-top:12px;font-size:12px;color:var(--muted);line-height:1.5}.sitefoot a{color:var(--navy)}</style>
+</body>
+</html>
