@@ -2,22 +2,23 @@
 // Run: NODE_PATH=<dir with jsdom> node tests/render.test.cjs
 const fs=require('fs'), path=require('path'); const {JSDOM,VirtualConsole}=require('jsdom');
 const root=path.join(__dirname,'..'); let fails=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) fails++; };
-function load(file,hash,sims){
+function load(file,hash,{pristine=false}={}){
   let html=fs.readFileSync(path.join(root,file),'utf8');
   if(!/<html/i.test(html)) html='<!doctype html><html><head></head><body>'+html+'</body></html>';
   html=html.replace(/<link[^>]+fonts\.googleapis[^>]*>/g,'');
+  if(pristine) html=html.replace('// ---------- Boot ----------', "LEAGUES[0].playoffs.series.forEach(s=>s.games.forEach(g=>delete g.played));\n// ---------- Boot ----------");
   const errors=[]; const vc=new VirtualConsole(); vc.on('jsdomError',e=>errors.push(String(e&&e.message||e))); vc.on('error',e=>errors.push(String(e)));
   const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://example.test/'+(hash||''),virtualConsole:vc,pretendToBeVisual:true,
-    beforeParse(w){ w.scrollTo=()=>{}; w.__sims=sims; }});
+    beforeParse(w){ w.scrollTo=()=>{}; }});
   return {dom,w:dom.window,d:dom.window.document,errors};
 }
-const click=(w,el)=>el.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+const click=(w,el)=>el?.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
 const change=(w,el,v)=>{ el.value=v; el.dispatchEvent(new w.Event('change',{bubbles:true})); };
 
 // 1. Full site, playoffs view by default
-let {w,d,errors}=load('index.html');
+let {w,d,errors}=load('index.html','',{pristine:true});
 ok(errors.length===0,'index loads with no script errors '+errors.slice(0,2).join(' | '));
-ok(/then the field|open field/.test(d.querySelector('h1').textContent),'playoff headline: '+d.querySelector('h1').textContent);
+ok(d.querySelector('h1').textContent==='Who lifts MLS Cup?','playoff headline: '+d.querySelector('h1').textContent);
 ok(d.querySelectorAll('.cuprow').length===18,'Cup odds list has 18 clubs');
 ok(d.querySelectorAll('.scard').length===2*(1+4+2+1),'bracket has 16 series cards');
 ok(d.querySelectorAll('.bgrid').length===2,'two conference brackets');
@@ -40,7 +41,7 @@ ok(/\(2\)/.test(d.querySelector('#clearPicks').textContent),'NSH pick survives w
 // focus change via Cup list
 click(w,[...d.querySelectorAll('.cuprow')].find(r=>r.dataset.club==='VAN'));
 ok(d.querySelector('#poFocusSel').value==='VAN','tapping a Cup row follows that club');
-change(w,d.querySelector('#gmOrder'),'lev'); ok(/Ranked by how much/.test(d.querySelector('.fxgroup h4').textContent),'order by swing works');
+change(w,d.querySelector('#gmOrder'),'lev'); ok(/Ranked by how much/.test(d.querySelector('.fxgroup h3').textContent),'order by swing works');
 click(w,d.querySelector('#clearPicks')); ok(d.querySelectorAll('.gm').length===20,'clear picks restores 20 games');
 // switch to Decision Day view
 click(w,d.querySelector('#tab-dd'));
@@ -52,6 +53,21 @@ const pills=[...d.querySelectorAll('tr.team')].reduce((o,tr)=>{ o[tr.dataset.tea
 ok(pills.LA==='Out'&&pills.MIN==='Out'&&pills.POR!=='Out'&&pills.SEA!=='Out','real scores: LA and MIN out, POR and SEA in');
 ok(/v=dd/.test(w.location.hash),'hash switches to the replay');
 ok(errors.length===0,'no script errors after interaction '+errors.slice(0,2).join(' | '));
+
+// Live data, without a fixture rewrite.
+({w,d,errors}=load('index.html','#v=po&club=LAFC'));
+ok(errors.length===0,'current data renders with no script errors');
+ok(d.querySelectorAll('.race-rows .cuprow').length>=5,'first view has at least five ranked clubs');
+ok(d.querySelector('.race-rows [data-club="LAFC"][aria-current="true"]'),'followed club is visible in the ranked view');
+ok(d.querySelector('.race-history')?.textContent.includes('Before Wild Card'),'archive includes the opening checkpoint');
+const quick=d.querySelector('.next-buttons [data-gid]');
+if(quick){
+  const gid=quick.dataset.gid, club=quick.dataset.club;
+  click(w,quick);
+  ok(w.location.hash.includes('pick='+gid+'.'+club),'quick pick keeps the existing hash syntax');
+  ({w,d,errors}=load('index.html',w.location.hash));
+  ok(d.querySelector('button[data-gid="'+gid+'"][data-club="'+club+'"][aria-pressed=true]'),'quick pick restores from a shared URL');
+}
 
 // 2. Old share link opens the replay
 ({w,d,errors}=load('index.html','#club=LA&set=f17.H.2-1'));

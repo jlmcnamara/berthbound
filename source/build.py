@@ -63,4 +63,4 @@ pages = pages.replace('</head>', PWA_HEAD + '</head>').replace('</body>', PWA_FO
 import shutil
 for f in sorted((src / 'pwa').iterdir()):
     shutil.copyfile(f, root / 'dist' / f.name)
-print('dist/index.html', len(pages), 'bytes, plus', len(list((src / 'pwa').iterdir())), 'app files')
+print('dist/index.html', len(pages), 'bytes, plus', 1 + len(list((src / 'pwa').iterdir())), 'app and share files')

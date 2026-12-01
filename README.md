@@ -17,3 +17,9 @@ The data date is shown at the top of the page, with the last playoff game loaded
 In `source/src/engine.js`, under `playoffs.series`, set each played game's `played:{hg,ag,pk}` (90-minute score for the Wild Card and Round One, score after extra time from the semifinals on; `pk` is the club id that won a shootout). Update `playoffs.asOf`, rebuild, rerun the tests and copy `source/dist/*` to the repo root.
 
 Berthbound is an independent fan project, not affiliated with Major League Soccer or any club. Odds are model estimates, not betting advice.
+
+## Build and verification
+
+Run `python source/build.py` with Node.js and Python 3.10+ available. The build writes `source/dist/`, including `cup-odds.png`. Copy all generated files from that directory to the repository root when preparing a Pages release (including the dotfile). Python and Node use only standard libraries for the build. The social image shows the default, no-picks title odds; it is not specific to a hash scenario. The odds history replays the published results at each round checkpoint with the same default settings. It does not use scenario picks.
+
+Run `node source/tests/engine.test.mjs`, `python source/data/check_dd.py`, `node source/tests/presentation.test.cjs`, and `node source/tests/render.test.cjs` after building. The render suite requires `jsdom` on Node's module path; it is not a runtime dependency.
