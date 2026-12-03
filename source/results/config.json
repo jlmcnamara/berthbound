@@ -1,0 +1,49 @@
+{
+  "league": "mls-2026",
+  "season": "2026",
+  "source": {
+    "name": "American Soccer Analysis API",
+    "url": "https://app.americansocceranalysis.com/api/v1/mls/games?season_name=2026&stage_name=Playoffs",
+    "license": "CC BY-SA 4.0",
+    "userAgent": "berthbound-results-updater (+https://github.com/jlmcnamara/berthbound)"
+  },
+  "sourcesSentence": " Later results: American Soccer Analysis API (americansocceranalysis.com, data licensed CC BY-SA 4.0), loaded by the results updater in this repo and reviewed before publishing.",
+  "windows": [
+    { "round": "r1", "from": "2026-11-21", "to": "2026-12-02" },
+    { "round": "cs", "from": "2026-12-05", "to": "2026-12-06" },
+    { "round": "cf", "from": "2026-12-11", "to": "2026-12-12" },
+    { "round": "cup", "from": "2026-12-18", "to": "2026-12-18" }
+  ],
+  "teams": {
+    "KAqBN0Vqbg": "ATL",
+    "gpMOLwl5zy": "ATX",
+    "X0Oq66zq6D": "CHI",
+    "NWMWlBK5lz": "CIN",
+    "mvzqoLZQap": "CLB",
+    "NPqxKXZ59d": "CLT",
+    "pzeQZ6xQKw": "COL",
+    "EKXMeX3Q64": "DC",
+    "mKAqBBmqbg": "DAL",
+    "YgOMngl5wN": "HOU",
+    "eVq3ya6MWO": "LAFC",
+    "kaDQ0wRqEv": "LA",
+    "zeQZkL1MKw": "MIA",
+    "kRQand1MKZ": "MIN",
+    "APk5LGOMOW": "MTL",
+    "19vQ2095K6": "NE",
+    "vzqoOgNqap": "NSH",
+    "Vj58weDM8n": "NYC",
+    "a2lqRX2Mr0": "RBNY",
+    "jYQJ8EW5GR": "ORL",
+    "9z5k7Yg5A3": "PHI",
+    "WBLMvYAQxe": "POR",
+    "a2lqR4JMr0": "RSL",
+    "zeQZBOzQKw": "SD",
+    "jYQJ19EqGR": "SEA",
+    "0KPqjA456v": "SJ",
+    "Z2vQ1xlqrA": "SKC",
+    "wvq9B9wQWn": "STL",
+    "kRQabn8MKZ": "TOR",
+    "lgpMOvnQzy": "VAN"
+  }
+}

@@ -1,0 +1,57 @@
+# Results updater (pilot)
+
+Keeps the MLS Cup playoff scores in `source/src/engine.js` current without AI. It handles final results only, not live scores or odds. It is a plain Node script with no dependencies and no model calls. It never pushes to `main` and never merges.
+
+## What a run does
+
+1. Reads the bracket from `engine.js` using the site's own rules in `playoff-engine.js` (who hosts, who advances).
+2. Fetches the playoff games from the American Soccer Analysis API (one request, up to 3 tries).
+3. Checks the feed, then places each final in the bracket by its two clubs, its host and its date.
+4. Compares with what is on file:
+   - **New** final: proposed.
+   - **Corrected** final (the source revised a score that is on file): proposed, with before and after.
+   - **Same**: nothing happens. A second run with no news changes nothing and says nothing.
+5. Edits only the affected lines of `engine.js`, reloads the edited file and confirms it equals the decided data exactly. If not, nothing is written.
+6. In GitHub Actions: rebuilds the site, runs the engine tests on the proposed data, and opens or updates one pull request from the `results/auto` branch.
+
+## When it leaves the bracket alone
+
+| Situation | What happens |
+|---|---|
+| Game level and the shootout winner is missing or invalid | That series is left unchanged and flagged. Other series still update. |
+| Source cannot be read, or the feed is not shaped like the feed | Last good data is kept. Flagged as `source-failed`. |
+| Feed has fewer games than are on file, the wrong host, a date more than 36 hours off, or an extra game | That series is left unchanged and flagged. |
+| A correction would change who advanced and later games are already on file | Nothing is changed. Flagged for a person. |
+| A final that fits no decided matchup | Ignored and flagged. |
+
+Flags show in the run summary. On a real (not dry) run they also open one issue, "Results updater needs a look", which updates only when the flags change and closes itself when they clear.
+
+Scores are stored host first. Wild Card and Round One use the 90-minute score; later rounds use the score after extra time. `pk` is the club that won the shootout.
+
+## Run it
+
+```
+node source/tests/results.test.mjs                 # tests, no network
+node source/results/update-results.mjs             # dry run against the live feed, writes nothing
+node source/results/update-results.mjs --write     # also edits source/src/engine.js when something changed
+```
+
+In GitHub: Actions, "Results update", Run workflow. `dry_run` is on by default and opens nothing. Turn it off to let the run open a pull request.
+
+## Turning on the schedule
+
+The schedule is off in the pilot. To turn it on:
+
+1. Merge this to `main`. GitHub only runs schedules and the Run workflow button from the default branch.
+2. In the repo: Settings, Actions, General, Workflow permissions, tick "Allow GitHub Actions to create and approve pull requests". Without it the run cannot open its pull request.
+3. Do one manual run with `dry_run` off and check the pull request it opens.
+4. Uncomment the two `schedule` lines in `.github/workflows/results-update.yml`.
+5. Stop any other updater that pushes results to `main`, so two updaters do not race.
+
+Scheduled runs only read the feed inside the match windows in `config.json` (from 11 am Eastern on the first match day of a round until 36 hours after its last match day) and stop once the cup is decided. If a round's dates move, edit `windows` and the cron days together.
+
+## Source
+
+American Soccer Analysis API, `https://app.americansocceranalysis.com/api/v1/mls/games?season_name=2026&stage_name=Playoffs`. Public, no key. Its API description says the data is licensed under CC BY-SA 4.0, so the updater adds a credit to the sources line the page already shows. Finals usually appear two to three hours after the whistle. It is a single source: the pull request review is the second check.
+
+`config.json` holds the feed address, the map from the feed's club ids to Berthbound's ids, and the match windows. `tests/fixtures/results/` holds a saved copy of the feed from Dec 3, 2026 (same license) and a pinned copy of the bracket through Round One Game 2.
