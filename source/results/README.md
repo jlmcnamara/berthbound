@@ -42,7 +42,7 @@ In GitHub: Actions, "Results update", Run workflow. `dry_run` is on by default a
 
 The schedule is off in the pilot. To turn it on:
 
-1. Merge this to `main`. GitHub only runs schedules and the Run workflow button from the default branch.
+1. Merge this to `main`. GitHub only runs schedules from the default branch.
 2. In the repo: Settings, Actions, General, Workflow permissions, tick "Allow GitHub Actions to create and approve pull requests". Without it the run cannot open its pull request.
 3. Do one manual run with `dry_run` off and check the pull request it opens.
 4. Uncomment the two `schedule` lines in `.github/workflows/results-update.yml`.
