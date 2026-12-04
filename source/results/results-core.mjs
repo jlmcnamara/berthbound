@@ -219,6 +219,7 @@ function finish({ X, F, P, names }, P2, changes, flags, games, inScope, used) {
   for (const sr of P2.series) {
     const b = st0.series[sr.id], a = st1.series[sr.id];
     if (a.winner && a.winner !== b.winner) { const loser = a.winner === a.a ? a.b : a.a; effects.push({ sid: sr.id, winner: a.winner, loser, text: names[a.winner] + ' advance, ' + names[loser] + ' are out' + (b.winner ? ' (this reverses the result on file)' : '') }); }
+    else if (b.winner && !a.winner) { effects.push({ sid: sr.id, winner: null, loser: null, text: names[b.winner] + ' no longer clinch ' + sr.id + ' (this reverses the result on file)' }); }
   }
   if (st1.champion && st1.champion !== st0.champion) effects.push({ sid: 'cup', winner: st1.champion, text: names[st1.champion] + ' win MLS Cup' });
   if (changes.length) {

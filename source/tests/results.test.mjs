@@ -223,4 +223,13 @@ t('non-boolean penalties flag on a decided game is flagged as shootout-on-decide
   assert.deepEqual(odd.codes, ['shootout-on-decided-game']);
 });
 
+t('a correction that reverts a decided series back to undecided is reported in bracket effects', () => {
+  const revertDal = onFile.map(g => is('POR', '2026-11-29')(g) ? { ...g, home_penalties: 5, away_penalties: 3 } : g);
+  const res = run(engineText, revertDal);
+  assert.deepEqual(res.r.changes.map(c => [c.gid, c.kind]), [['r1W2-g2', 'corrected']]);
+  assert.equal(res.st.series.r1W2.winner, null);
+  assert.equal(res.r.effects.length, 1);
+  assert.ok(res.r.effects[0].text.includes('FC Dallas no longer clinch r1W2'));
+});
+
 console.log(n + ' tests passed');
