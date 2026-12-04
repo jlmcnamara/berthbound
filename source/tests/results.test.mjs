@@ -204,4 +204,16 @@ t('later-round games dated before their feeder series finished are flagged and l
   assert.deepEqual(res.r.flags.map(f => [f.code, f.gid]), [['date-mismatch', 'csE1-g1']]);
 });
 
+t('applyToText scopes edits to the target league and handles double-quoted fields', () => {
+  const twoLeagues = engineText.replace("note:'Pairs with the Karte electoral-map look.'}", "note:'Pairs with the Karte electoral-map look.'}, playoffSources:'other league'");
+  const r1 = run(twoLeagues, feed);
+  assert.equal(r1.r.changes.length, 3);
+  assert.ok(r1.text.includes("playoffSources:'other league'"));
+  assert.equal(r1.text.split(cfg.sourcesSentence.trim()).length, 2);
+  const dblQuote = engineText.replace("asOf:'2026-11-29T18:00:00Z'", 'asOf: "2026-11-29T18:00:00Z"');
+  const r2 = run(dblQuote, feed);
+  assert.equal(r2.r.changes.length, 3);
+  assert.equal(r2.r.P2.asOf, '2026-12-03T05:50:39Z');
+});
+
 console.log(n + ' tests passed');

@@ -262,7 +262,7 @@ function only(t, needle, from, to, what) {
   if (j >= 0 && j < to) throw new Error(what + ' appears more than once in engine.js');
   return i;
 }
-const jsStr = s => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n') + "'";
+const jsStr = s => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n') + "'";
 function render(v) {
   if (v === null) return 'null';
   if (typeof v === 'string') return jsStr(v);
@@ -271,15 +271,31 @@ function render(v) {
   return '{' + Object.entries(v).map(([k, x]) => (/^[A-Za-z_$][\w$]*$/.test(k) ? k : jsStr(k)) + ':' + render(x)).join(',') + '}';
 }
 function setStringField(t, key, value, from, to) {
-  const i = only(t, key + ":'", from, to, key); const q = i + key.length + 1; const end = skipString(t, q);
-  return t.slice(0, q) + jsStr(value) + t.slice(end);
+  const re = new RegExp('(?:^|[^A-Za-z0-9_$])' + key + ':\\s*([\'"])', 'g');
+  const slice = t.slice(from, to);
+  let found = null, m;
+  while ((m = re.exec(slice))) {
+    if (found !== null) throw new Error(key + ' appears more than once in engine.js');
+    found = from + m.index + m[0].length - 1;
+  }
+  if (found === null) throw new Error(key + ' not found in engine.js');
+  const end = skipString(t, found);
+  return t.slice(0, found) + jsStr(value) + t.slice(end);
 }
 
 export function applyToText(engineText, playoffEngineText, cfg, before, P2) {
   let t = engineText;
   const leagueAt = only(t, "id:'" + cfg.league + "'", 0, t.length, 'league ' + cfg.league);
-  const pKey = t.indexOf('playoffs:{', leagueAt); if (pKey < 0) throw new Error('playoffs block not found in engine.js');
-  const block = () => { const open = t.indexOf('{', t.indexOf('playoffs:{', leagueAt)); return [open, matchClose(t, open)]; };
+  const leagueOpen = t.lastIndexOf('{', leagueAt);
+  if (leagueOpen < 0) throw new Error('league block for ' + cfg.league + ' not found in engine.js');
+  const leagueBounds = () => [leagueOpen, matchClose(t, leagueOpen)];
+  const block = () => {
+    const [lo, lc] = leagueBounds();
+    const pKey = only(t, 'playoffs:{', lo, lc, 'playoffs block');
+    const open = t.indexOf('{', pKey);
+    return [open, matchClose(t, open)];
+  };
+  block();
   // 1. game slots
   before.P.series.forEach((sr, k) => {
     const next = P2.series[k]; if (next.id !== sr.id) throw new Error('series order changed');
@@ -302,7 +318,7 @@ export function applyToText(engineText, playoffEngineText, cfg, before, P2) {
   const src = expected[li].playoffSources;
   if (typeof src === 'string' && cfg.sourcesSentence && !src.includes(cfg.sourcesSentence.trim())) {
     expected[li].playoffSources = src + cfg.sourcesSentence;
-    const [, bc] = block(); t = setStringField(t, 'playoffSources', expected[li].playoffSources, bc, t.length);
+    const [lo, lc] = leagueBounds(); t = setStringField(t, 'playoffSources', expected[li].playoffSources, lo, lc);
   }
   // 4. proof: the edited file must load, pass its own checks, and equal the decided data exactly
   const after = loadEngine(t, playoffEngineText, cfg.league);
