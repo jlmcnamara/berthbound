@@ -159,4 +159,17 @@ t('command line: dry run writes nothing, --write writes once, a second run is un
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+t('a flagged best-of-three series leaves earlier games in that series unchanged and does not block other series', () => {
+  const revisedG1 = onFile.map(g => is('NE', '2026-11-21')(g) ? { ...g, home_score: 3 } : g);
+  const bad = run(engineText, [...revisedG1, row('NE', 'PHI', 1, 1, G3)]);
+  assert.equal(bad.r.changes.length, 0); assert.equal(bad.text, engineText); assert.deepEqual(bad.codes, ['shootout-winner-missing']);
+  const afterR1 = run(engineText, feed).text;
+  const badG2 = feed.map(g => is('PHI', '2026-11-28')(g) ? { ...g, home_score: 0, away_score: 1 } : g);
+  const cleanSemi = row('VAN', 'SJ', 3, 1, '2026-12-06 03:00:00 UTC');
+  const mixed = run(afterR1, [...badG2, cleanSemi]);
+  assert.deepEqual(mixed.r.changes.map(c => c.gid), ['csW1-g1']);
+  assert.deepEqual(mixed.codes, ['game-after-series-decided']);
+  assert.equal(mixed.st.series.csW1.winner, 'VAN');
+});
+
 console.log(n + ' tests passed');

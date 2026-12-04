@@ -132,31 +132,37 @@ export function decide({ X, F, P, names }, games) {
       const stop = (code, i, message, extra) => { flag(code, sr, i, message, extra); blocked.add(sr.id); };
       if (pair.length < onFile) { stop('source-missing-games', null, s.a + ' v ' + s.b + ': ' + onFile + ' result(s) on file but the feed has ' + pair.length + '. Nothing in this series was touched.'); continue; }
       if (pair.length > slots) { stop('too-many-source-games', null, s.a + ' v ' + s.b + ': the feed has ' + pair.length + ' games for a series of ' + slots + '. Nothing in this series was touched.'); continue; }
-      let wa = 0, wb = 0, prev = -Infinity;
+      let wa = 0, wb = 0, prev = -Infinity, failed = false;
+      const stagedGames = [], stagedChanges = [], stagedUsed = [];
       for (let i = 0; i < pair.length; i++) {
         const g = pair[i]; const gid = sr.id + '-g' + (i + 1); const slot = sr.games[i];
         const where = label(sr, i) + ', ' + g.home + ' v ' + g.away + ' (' + g.kickoffIso + ')';
-        if (!slot) { stop('no-slot', i, where + ': engine.js has no slot for this game'); break; }
-        if (wa >= need || wb >= need) { stop('game-after-series-decided', i, where + ': the series was already decided by the earlier games'); break; }
+        if (!slot) { stop('no-slot', i, where + ': engine.js has no slot for this game'); failed = true; break; }
+        if (wa >= need || wb >= need) { stop('game-after-series-decided', i, where + ': the series was already decided by the earlier games'); failed = true; break; }
         const [home, away] = X.gameHosts(F, P2, sr, s.a, s.b, i);
-        if (g.home !== home) { stop('host-mismatch', i, where + ': the feed has ' + g.home + ' at home but the bracket expects ' + home + ' to host this game'); break; }
-        if (slot.date && Math.abs(Date.parse(slot.date) - g.kickoff) > 36 * HOUR) { stop('date-mismatch', i, where + ': kickoff is more than 36 hours from the ' + slot.date + ' on file'); break; }
-        if (g.kickoff <= prev) { stop('date-mismatch', i, where + ': kickoff is not after the previous game of the series'); break; }
+        if (g.home !== home) { stop('host-mismatch', i, where + ': the feed has ' + g.home + ' at home but the bracket expects ' + home + ' to host this game'); failed = true; break; }
+        if (slot.date && Math.abs(Date.parse(slot.date) - g.kickoff) > 36 * HOUR) { stop('date-mismatch', i, where + ': kickoff is more than 36 hours from the ' + slot.date + ' on file'); failed = true; break; }
+        if (g.kickoff <= prev) { stop('date-mismatch', i, where + ': kickoff is not after the previous game of the series'); failed = true; break; }
         prev = g.kickoff;
         const res = playedFrom(g);
-        if (res.code) { stop(res.code, i, where + ': ' + res.message + '. The bracket was left unchanged for this series.', { srcId: g.srcId }); break; }
+        if (res.code) { stop(res.code, i, where + ': ' + res.message + '. The bracket was left unchanged for this series.', { srcId: g.srcId }); failed = true; break; }
         const cur = slot.played ? normPlayed(slot.played) : null; const next = normPlayed(res.played);
         if (!cur || !samePlayed(cur, next)) {
           const first = changes.get(gid);
-          changes.set(gid, { gid, sid: sr.id, round: sr.round, label: label(sr, i), kind: first ? first.kind : cur ? 'corrected' : 'new', home, away,
-            before: first ? first.before : cur, after: next, shootout: res.shootout || null, kickoff: g.kickoffIso, srcId: g.srcId, sourceUpdated: g.updated ? iso(g.updated) : null });
+          stagedChanges.push([gid, { gid, sid: sr.id, round: sr.round, label: label(sr, i), kind: first ? first.kind : cur ? 'corrected' : 'new', home, away,
+            before: first ? first.before : cur, after: next, shootout: res.shootout || null, kickoff: g.kickoffIso, srcId: g.srcId, sourceUpdated: g.updated ? iso(g.updated) : null }]);
           const rebuilt = { ...slot }; delete rebuilt.day; delete rebuilt.played;
           if (!rebuilt.date) rebuilt.date = g.kickoffIso;
-          rebuilt.played = res.played; sr.games[i] = rebuilt; progressed = true;
+          rebuilt.played = res.played; stagedGames.push([i, rebuilt]);
         }
-        used.add(g.srcId);
+        stagedUsed.push(g.srcId);
         const adv = next.hg > next.ag ? home : next.ag > next.hg ? away : next.pk;
         if (adv === s.a) wa++; else wb++;
+      }
+      if (!failed) {
+        for (const [gid, ch] of stagedChanges) changes.set(gid, ch);
+        for (const [i, rebuilt] of stagedGames) { sr.games[i] = rebuilt; progressed = true; }
+        for (const srcId of stagedUsed) used.add(srcId);
       }
     }
     if (!progressed) break;
