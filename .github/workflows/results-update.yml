@@ -19,8 +19,8 @@ on:
   # The schedule is OFF for the pilot. To turn it on, uncomment the two lines below on main.
   # Times are UTC: every 2 hours on the semifinal, conference final and cup days plus the two days after each.
   # The updater also skips any scheduled run outside the match windows in source/results/config.json.
-  # schedule:
-  #   - cron: '23 */2 5-8,11-14,18-20 12 *'
+  schedule:
+    - cron: '23 */2 5-8,11-14,18-20 12 *'
 
 permissions:
   contents: read
