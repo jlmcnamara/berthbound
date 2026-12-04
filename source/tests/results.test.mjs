@@ -216,4 +216,11 @@ t('applyToText scopes edits to the target league and handles double-quoted field
   assert.equal(r2.r.P2.asOf, '2026-12-03T05:50:39Z');
 });
 
+t('non-boolean penalties flag on a decided game is flagged as shootout-on-decided-game', () => {
+  const odd = run(engineText, [...onFile, row('STL', 'LAFC', 2, 1, G3, { penalties: 'yes' })]);
+  assert.equal(odd.r.changes.length, 0);
+  assert.equal(odd.text, engineText);
+  assert.deepEqual(odd.codes, ['shootout-on-decided-game']);
+});
+
 console.log(n + ' tests passed');

@@ -70,7 +70,7 @@ export function normalizeAsa(raw, cfg) {
 // A level score needs a shootout winner in every round. No winner, no update.
 export function playedFrom(g) {
   if (g.hg !== g.ag) {
-    if (g.pens === true || g.hp !== null || g.ap !== null)
+    if ((g.pens !== null && g.pens !== false) || g.hp !== null || g.ap !== null)
       return { code: 'shootout-on-decided-game', message: 'the feed shows a shootout on a game that was not level (' + g.hg + '-' + g.ag + ')' };
     return { played: { hg: g.hg, ag: g.ag } };
   }
