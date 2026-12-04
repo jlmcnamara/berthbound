@@ -23,7 +23,8 @@ t('deterministic for a fixed seed',()=>{ const R3=X.simulatePlayoffs(F0,opts); a
 const RL=X.simulatePlayoffs(F,opts); const SL=X.playoffState(F,F.playoffs,{});
 t('loaded results: Wild Card winners CIN and RSL in Round One every season',()=>{ ['CIN','RSL'].forEach(id=>assert.equal(RL.reach.r1[idx[id]],RL.S,id)); ['ORL','SEA'].forEach(id=>assert.equal(RL.reach.r1[idx[id]],0,id)); });
 t('loaded results: CIN, CLB, CLT, VAN and DAL won their series 2-0',()=>{ for(const [sid,w] of [['r1E1','CIN'],['r1E2','CLB'],['r1E4','CLT'],['r1W1','VAN'],['r1W2','DAL']]){ assert.equal(SL.series[sid].winner,w,sid); assert.equal(RL.reach.cs[idx[w]],RL.S,w); } ['NSH','MIA','CHI','RSL','POR'].forEach(id=>assert.equal(RL.reach.cs[idx[id]],0,id)); });
-t('loaded results: NE-PHI, STL-LAFC and SJ-HOU tied 1-1 with Game 3 open',()=>{ for(const sid of ['r1E3','r1W3','r1W4']){ const s=SL.series[sid]; assert.equal(s.winner,null,sid); assert.equal(s.wa,1,sid); assert.equal(s.wb,1,sid); assert.ok(SL.open.some(o=>o.gid===sid+'-g3'),sid); } });
+// Holds for whatever results are loaded, so it does not break each time a new final is added. The pinned Game 3 check lives in results.test.mjs.
+t('loaded results: every series is decided exactly when a club has the wins, and an undecided series still has an open game',()=>{ for(const sr of F.playoffs.series){ const s=SL.series[sr.id]; const need=sr.type==='bo3'?2:1; assert.equal(!!s.winner,s.wa>=need||s.wb>=need,sr.id); const open=SL.open.some(o=>o.sid===sr.id); if(s.winner) assert.ok(!open,sr.id); else if(s.a&&s.b) assert.ok(open,sr.id); } });
 const top=F.teams.map((tm,i)=>[tm.id,RL.champ[i]/RL.S]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
 console.log('title odds:',top.map(([k,v])=>k+' '+(v*100).toFixed(1)).join(', '));
 console.log(n+' tests passed');

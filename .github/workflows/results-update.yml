@@ -1,0 +1,179 @@
+# Berthbound results updater (pilot). Final MLS Cup playoff scores only: no live odds, no model calls, no webhooks.
+# It proposes a pull request when a result is new or corrected. It never pushes to main and never merges.
+# How it works and how to turn the schedule on: source/results/README.md
+name: Results update
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: report what would change, open nothing"
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - .github/workflows/results-update.yml
+      - source/results/**
+      - source/tests/results.test.mjs
+      - source/tests/fixtures/results/**
+  # The schedule is OFF for the pilot. To turn it on, uncomment the two lines below on main.
+  # Times are UTC: every 2 hours on the semifinal, conference final and cup days plus the two days after each.
+  # The updater also skips any scheduled run outside the match windows in source/results/config.json.
+  schedule:
+    - cron: '23 */2 5-8,11-14,18-20 12 *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: results-update-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Fetch, validate and build (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      outcome: ${{ steps.update.outputs.outcome }}
+      changed: ${{ steps.update.outputs.changed }}
+      flags: ${{ steps.update.outputs.flags }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Updater tests (saved feed, no network)
+        run: |
+          node --version
+          python3 --version
+          node source/tests/results.test.mjs
+
+      - name: Fetch and validate final scores
+        id: update
+        env:
+          SCHEDULED: ${{ github.event_name == 'schedule' && '--scheduled' || '' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/results/files"
+          node source/results/update-results.mjs --write $SCHEDULED \
+            --report "$RUNNER_TEMP/results/report.json" \
+            --summary "$RUNNER_TEMP/results/summary.md" \
+            --pr-body "$RUNNER_TEMP/results/pr-body.md"
+
+      - name: Build the site and test the proposed data
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          python3 source/build.py
+          cp source/dist/* .
+          node source/tests/engine.test.mjs
+          python3 source/data/check_dd.py | tee "$RUNNER_TEMP/check_dd.txt"
+          grep -qx 'mismatches 0' "$RUNNER_TEMP/check_dd.txt"
+          if [ -f source/tests/presentation.test.cjs ]; then node source/tests/presentation.test.cjs; fi
+
+      - name: Collect the proposal (data and built site files only)
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          git status --porcelain
+          if [ -n "$(git ls-files --others --exclude-standard)" ]; then
+            echo "::error::The build left files that are not tracked"; git ls-files --others --exclude-standard; exit 1
+          fi
+          git diff --name-only > "$RUNNER_TEMP/results/changed-files.txt"
+          grep -qx 'source/src/engine.js' "$RUNNER_TEMP/results/changed-files.txt"
+          grep -qx 'index.html' "$RUNNER_TEMP/results/changed-files.txt"
+          while IFS= read -r f; do
+            case "$f" in
+              source/src/engine.js) ;;
+              */*) echo "::error::Unexpected file in the proposal: $f"; exit 1 ;;
+              index.html|sw.js|manifest.webmanifest|*.png) ;;
+              *) echo "::error::Unexpected file in the proposal: $f"; exit 1 ;;
+            esac
+            mkdir -p "$RUNNER_TEMP/results/files/$(dirname "$f")"
+            cp "$f" "$RUNNER_TEMP/results/files/$f"
+          done < "$RUNNER_TEMP/results/changed-files.txt"
+
+      - name: Say plainly when this was a dry run
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.dry_run)
+        run: echo "Dry run. Nothing left this runner. No branch, pull request or issue was touched." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: results
+          path: ${{ runner.temp }}/results
+          retention-days: 14
+
+  publish:
+    name: Propose a pull request, flag what needs a look
+    needs: check
+    if: >-
+      github.event_name != 'pull_request' &&
+      (github.event_name == 'schedule' || inputs.dry_run == false) &&
+      needs.check.outputs.outcome != 'outside-window' &&
+      needs.check.outputs.outcome != 'season-complete'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BASE: ${{ github.ref_name }}
+      BRANCH: results/auto
+      CHANGED: ${{ needs.check.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: results
+          path: ${{ runner.temp }}/results
+
+      - name: Propose the results as a pull request (never pushes to the base branch, never merges)
+        if: env.CHANGED == 'true'
+        run: |
+          set -euo pipefail
+          R="$RUNNER_TEMP/results"
+          TITLE="$(jq -r .title "$R/report.json")"
+          cp -R "$R/files/." .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -B "$BRANCH"
+          git add -A
+          git commit -q -m "$TITLE" -m "Proposed by the results updater. Source: $(jq -r '.source.name + " (" + .source.license + ")"' "$R/report.json")."
+          NEW_TREE="$(git rev-parse 'HEAD^{tree}')"
+          OLD_TREE="$(git fetch -q origin "$BRANCH" 2>/dev/null && git rev-parse 'FETCH_HEAD^{tree}' || echo none)"
+          PR="$(gh pr list --head "$BRANCH" --base "$BASE" --state open --json number --jq '.[0].number // empty')"
+          if [ "$NEW_TREE" = "$OLD_TREE" ] && [ -n "$PR" ]; then
+            echo "Pull request #$PR already proposes exactly these results. Staying quiet."
+            exit 0
+          fi
+          git push --force origin "$BRANCH"
+          if [ -z "$PR" ]; then
+            gh pr create --head "$BRANCH" --base "$BASE" --title "$TITLE" --body-file "$R/pr-body.md"
+          else
+            gh pr edit "$PR" --title "$TITLE" --body-file "$R/pr-body.md"
+          fi
+
+      - name: Keep one issue open while something needs a look
+        run: |
+          set -euo pipefail
+          R="$RUNNER_TEMP/results"
+          FLAGS="$(jq '.flags | length' "$R/report.json")"
+          FP="$(jq -r .flagFingerprint "$R/report.json")"
+          ISSUE_TITLE="Results updater needs a look"
+          NUM="$(gh issue list --state open --limit 100 --json number,title --jq "[.[] | select(.title == \"$ISSUE_TITLE\")][0].number // empty")"
+          if [ "$FLAGS" -gt 0 ]; then
+            { echo "<!-- results-flags:$FP -->"; cat "$R/summary.md"; echo; echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > "$R/issue.md"
+            if [ -z "$NUM" ]; then
+              gh issue create --title "$ISSUE_TITLE" --body-file "$R/issue.md"
+            elif ! gh issue view "$NUM" --json body --jq .body | grep -q "results-flags:$FP"; then
+              gh issue edit "$NUM" --body-file "$R/issue.md"
+              gh issue comment "$NUM" --body "What needs a look has changed. The description above is current."
+            else
+              echo "Issue #$NUM already says this. Staying quiet."
+            fi
+          elif [ -n "$NUM" ]; then
+            gh issue close "$NUM" --comment "Cleared. The latest run found nothing that needs a look."
+          fi
