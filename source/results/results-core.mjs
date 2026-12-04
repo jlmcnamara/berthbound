@@ -113,7 +113,7 @@ export function validateBracket(X, F, P) {
 export function decide({ X, F, P, names }, games) {
   const P2 = clone(P); const changes = new Map(); const flags = new Map(); const used = new Set(); const blocked = new Set();
   const label = (sr, i) => X.ROUND_LABEL[sr.round] + (sr.type === 'bo3' ? ' Game ' + (i + 1) : '');
-  const flag = (code, sr, i, message, extra) => flags.set(code + '|' + (sr ? sr.id : '') + '|' + (i ?? ''), { code, sid: sr ? sr.id : null, gid: sr && i != null ? sr.id + '-g' + (i + 1) : null, message, ...extra });
+  const flag = (code, sr, i, message, extra) => flags.set(code + '|' + (sr ? sr.id : '') + '|' + (i ?? '') + '|' + (extra && extra.srcId || ''), { code, sid: sr ? sr.id : null, gid: sr && i != null ? sr.id + '-g' + (i + 1) : null, message, ...extra });
   const from = Date.parse(P.firstKickoff) - 24 * HOUR;
   const inScope = games.filter(g => g.knockout && g.kickoff >= from);
   const finals = inScope.filter(g => g.final);

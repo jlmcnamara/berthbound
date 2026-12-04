@@ -184,4 +184,15 @@ t('a winner-flipping correction does not record a stale next-round game under th
   assert.equal(res.st.series.csE2.winner, null);
 });
 
+t('multiple unmatched or unusable games are all flagged instead of overwriting each other', () => {
+  const u1 = row('NE', 'VAN', 2, 1, G3, { game_id: 'unmatched-1' });
+  const u2 = row('MIA', 'POR', 1, 0, '2026-12-03 01:00:00 UTC', { game_id: 'unmatched-2' });
+  const resU = run(engineText, [...onFile, u1, u2]);
+  assert.deepEqual(resU.r.flags.map(f => [f.code, f.srcId]), [['unmatched-source-game', 'unmatched-1'], ['unmatched-source-game', 'unmatched-2']]);
+  const b1 = { ...row('NE', 'PHI', 2, 1, G3, { game_id: 'bad-1' }), home_team_id: 'nobody1' };
+  const b2 = { ...row('STL', 'LAFC', 1, 0, G3, { game_id: 'bad-2' }), away_team_id: 'nobody2' };
+  const resB = run(engineText, [...onFile, b1, b2]);
+  assert.deepEqual(resB.r.flags.map(f => [f.code, f.srcId]), [['unusable-source-game', 'bad-1'], ['unusable-source-game', 'bad-2']]);
+});
+
 console.log(n + ' tests passed');
