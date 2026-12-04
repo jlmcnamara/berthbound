@@ -12,6 +12,7 @@ The data date is shown at the top of the page, with the last playoff game loaded
 - `source/src/`: editable source (`engine.js` data and season model, `playoff-engine.js` bracket model, `app.js` rendering and share links, `head.html`, `body.html`, `foot.html`).
 - `source/build.py`: assembles the source. Run `python3 source/build.py`, then copy everything in `source/dist/` to the repo root (`cp source/dist/* .`).
 - `source/tests/`: `node source/tests/engine.test.mjs` (engine), `render.test.cjs` (needs jsdom). `python3 source/data/check_dd.py` checks the Decision Day data.
+- `source/results/`: the results updater (pilot). It reads final playoff scores from one public feed, checks them against the bracket and proposes a pull request, with no model calls. See `source/results/README.md`; tests: `node source/tests/results.test.mjs`.
 
 ## Updating after playoff games
 In `source/src/engine.js`, under `playoffs.series`, set each played game's `played:{hg,ag,pk}` (90-minute score for the Wild Card and Round One, score after extra time from the semifinals on; `pk` is the club id that won a shootout). Update `playoffs.asOf`, rebuild, rerun the tests and copy `source/dist/*` to the repo root.
