@@ -166,6 +166,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:13px;padding:6px 0
 .ctl label{color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-size:11px}
 .ctl .row{display:flex;gap:8px;align-items:center}
 .ctl input[type=range]{width:140px}
+.ctl .ref{font-size:11px;color:var(--muted);line-height:1.3}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .btn-primary{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}
 .btn-primary:hover{border-color:var(--navy);opacity:.9}
@@ -815,9 +816,22 @@ function renderViews(L){
     b.addEventListener('keydown',e=>{ const k=({ArrowLeft:b.dataset.view==='po'?'dd':'po',ArrowRight:b.dataset.view==='po'?'dd':'po',Home:'po',End:'dd'})[e.key]; if(k){ e.preventDefault(); selectView(k); } });
   });
 }
-function controlsCommon(){
+const REG_HOME_REF={'mls-2026':{games:510,hg:940,ag:717,label:'2026 regular season'}};
+function homeEdgeRef(L){
+  if(state.view==='po'&&L&&L.playoffs){
+    let games=0,hg=0,ag=0;
+    for(const sr of L.playoffs.series) for(const gm of sr.games||[]) if(gm&&gm.played){ games++; hg+=gm.played.hg; ag+=gm.played.ag; }
+    if(games>0&&hg+ag>0){ const p=(((hg-ag)/(hg+ag))*100).toFixed(1); return `Playoffs so far: ${p}% (${hg}-${ag} host goals, ${games} ${games===1?'game':'games'})`; }
+  }
+  const r=L&&REG_HOME_REF[L.id];
+  if(!r||!(r.hg+r.ag)) return '';
+  const p=(((r.hg-r.ag)/(r.hg+r.ag))*100).toFixed(1);
+  return `${r.label}: ${p}% (${r.hg}-${r.ag} host goals, ${r.games} games)`;
+}
+function controlsCommon(L){
+  const ref=homeEdgeRef(L);
   return `<div class="ctl"><label for="modelSel">Match model</label><select id="modelSel"><option value="ratings" ${state.model==='ratings'?'selected':''}>Strength from goals for and against</option><option value="even" ${state.model==='even'?'selected':''}>Every club equal (home edge only)</option></select></div>
-    <div class="ctl"><label for="edgeRng">Home edge <span class="num" id="edgeVal">${state.homeEdge}%</span></label><div class="row"><input type="range" id="edgeRng" min="0" max="30" step="1" value="${state.homeEdge}"></div></div>
+    <div class="ctl"><label for="edgeRng">Home edge <span class="num" id="edgeVal">${state.homeEdge}%</span></label><div class="row"><input type="range" id="edgeRng" min="0" max="30" step="1" value="${state.homeEdge}"></div>${ref?`<div class="ref" id="edgeRef">${esc(ref)}</div>`:''}</div>
     <div class="ctl"><label for="simsSel">Simulations</label><select id="simsSel">${[5000,20000,50000].map(v=>`<option value="${v}" ${v===state.sims?'selected':''}>${v.toLocaleString('en-US')}</option>`).join('')}</select></div>`;
 }
 function bindCommon(){
@@ -921,7 +935,7 @@ function renderPO(L){
       ${renderCupOdds(L,F,P,res,st,idx,true)}
       <p class="standfirst">${esc(standfirst)}</p>
     </div></section>`;
-  html+=`<div class="controls">${controlsCommon()}<div class="actions">${shareBtn()}<button type="button" id="rerunBtn">Reshuffle</button><button type="button" id="clearPicks" class="btn-primary" ${nPicks?'':'disabled'}>Clear picks${nPicks?` (${nPicks})`:''}</button></div></div>`;
+  html+=`<div class="controls">${controlsCommon(L)}<div class="actions">${shareBtn()}<button type="button" id="rerunBtn">Reshuffle</button><button type="button" id="clearPicks" class="btn-primary" ${nPicks?'':'disabled'}>Clear picks${nPicks?` (${nPicks})`:''}</button></div></div>`;
   html+=`<section><div class="sechead"><h2>The bracket</h2><div class="sub">Each card shows who wins that matchup, from ${res.S.toLocaleString('en-US')} simulated playoffs. <span id="shareMsg" class="msg" aria-live="polite"></span></div></div>
     <div class="bracket">${['East','West'].map(c=>renderBracketConf(L,F,P,res,st,c,fid)).join('')}</div>${renderCupCard(L,F,P,res,st,fid)}</section>`;
   html+=`<section><div class="sechead"><h2>Pick the next games</h2><div class="ctl"><label for="gmOrder">Order</label><select id="gmOrder"><option value="date" ${state.gmOrder==='date'?'selected':''}>By date</option><option value="lev" ${state.gmOrder==='lev'?'selected':''}>By swing for ${esc(short(fid))}</option></select></div></div>
@@ -1115,7 +1129,7 @@ function renderDD(L){
   </div></div>`;
   html+=`<div class="controls">
     <div class="ctl"><label for="focusSel">Focus club</label><select id="focusSel">${L.format.groups.map(g=>`<optgroup label="${esc(g.name)}">${L.teams.filter(t=>t.group===g.id).map(t=>`<option value="${t.id}" ${t.id===state.focus?'selected':''}>${esc(t.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
-    ${controlsCommon()}
+    ${controlsCommon(L)}
     <div class="actions">${shareBtn()}<button type="button" id="rerunBtn">Reshuffle</button><button type="button" id="realBtn" ${real?'disabled':''}>${real?'Real scores loaded':'Load the real scores'}</button><button type="button" id="resetBtn" class="btn-primary" ${nf?'':'disabled'}>Clear results${nf?` (${nf})`:''}</button></div>
   </div>`;
   html+=`<section><div class="sechead"><h2>Odds for all ${L.teams.length} clubs</h2><div class="sub">${res.S.toLocaleString('en-US')} simulated seasons · click a row to make it the focus club</div></div>
