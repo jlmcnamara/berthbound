@@ -172,4 +172,16 @@ t('a flagged best-of-three series leaves earlier games in that series unchanged 
   assert.equal(mixed.st.series.csW1.winner, 'VAN');
 });
 
+t('a winner-flipping correction does not record a stale next-round game under the new club', () => {
+  const afterR1 = run(engineText, feed).text;
+  const flipped = feed.map(g => is('NE', '2026-12-03')(g) ? { ...g, home_score: 1, away_score: 2 } : g);
+  const staleSemi = row('NE', 'CLB', 2, 0, '2026-12-06 00:30:00 UTC');
+  const res = run(afterR1, [...flipped, staleSemi]);
+  assert.deepEqual(res.r.changes.map(c => c.gid), ['r1E3-g3']);
+  assert.deepEqual(res.codes, ['unmatched-source-game']);
+  assert.equal(res.st.series.csE2.a, 'PHI');
+  assert.equal(res.st.series.csE2.b, 'CLB');
+  assert.equal(res.st.series.csE2.winner, null);
+});
+
 console.log(n + ' tests passed');

@@ -122,7 +122,7 @@ export function decide({ X, F, P, names }, games) {
   const st0 = X.playoffState(F, P, {});
 
   for (let pass = 0; pass < 8; pass++) {
-    const st = X.playoffState(F, P2, {}); let progressed = false;
+    let st = X.playoffState(F, P2, {}); let progressed = false;
     for (const sr of P2.series) {
       if (blocked.has(sr.id)) continue;
       const s = st.series[sr.id]; if (!s.a || !s.b) continue;
@@ -161,8 +161,9 @@ export function decide({ X, F, P, names }, games) {
       }
       if (!failed) {
         for (const [gid, ch] of stagedChanges) changes.set(gid, ch);
-        for (const [i, rebuilt] of stagedGames) { sr.games[i] = rebuilt; progressed = true; }
+        for (const [i, rebuilt] of stagedGames) sr.games[i] = rebuilt;
         for (const srcId of stagedUsed) used.add(srcId);
+        if (stagedGames.length) { progressed = true; st = X.playoffState(F, P2, {}); }
       }
     }
     if (!progressed) break;
@@ -184,6 +185,15 @@ export function decide({ X, F, P, names }, games) {
       if (!(sr.games || []).some(gm => gm && gm.played)) continue;
       const b = st0.series[sr.id], a = stEnd.series[sr.id];
       if (b.a !== a.a || b.b !== a.b) { refused = 'a correction would change who plays in ' + sr.id + ', which already has results on file'; break; }
+    }
+    if (!refused) {
+      const byId = Object.fromEntries(P2.series.map(sr => [sr.id, sr]));
+      for (const c of changes.values()) {
+        const sr = byId[c.sid], a = stEnd.series[c.sid], gi = Number(c.gid.slice(c.sid.length + 2)) - 1;
+        if (!sr || !a || !a.a || !a.b) { refused = 'proposed change ' + c.gid + ' no longer has a decided matchup'; break; }
+        const [h, aw] = X.gameHosts(F, P2, sr, a.a, a.b, gi);
+        if (h !== c.home || aw !== c.away) { refused = 'proposed change ' + c.gid + ' (' + c.home + ' v ' + c.away + ') does not match the final bracket (' + h + ' v ' + aw + ')'; break; }
+      }
     }
     if (!refused) { const errs = validateBracket(X, F, P2); if (errs.length) refused = 'the proposed bracket does not hold together: ' + errs.join('; '); }
   }
