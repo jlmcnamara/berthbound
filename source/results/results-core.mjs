@@ -121,6 +121,7 @@ export function decide({ X, F, P, names }, games) {
   const usable = finals.filter(g => !g.problem);
   const st0 = X.playoffState(F, P, {});
 
+  const seriesById = Object.fromEntries(P2.series.map(sr => [sr.id, sr]));
   for (let pass = 0; pass < 8; pass++) {
     let st = X.playoffState(F, P2, {}); let progressed = false;
     for (const sr of P2.series) {
@@ -132,7 +133,15 @@ export function decide({ X, F, P, names }, games) {
       const stop = (code, i, message, extra) => { flag(code, sr, i, message, extra); blocked.add(sr.id); };
       if (pair.length < onFile) { stop('source-missing-games', null, s.a + ' v ' + s.b + ': ' + onFile + ' result(s) on file but the feed has ' + pair.length + '. Nothing in this series was touched.'); continue; }
       if (pair.length > slots) { stop('too-many-source-games', null, s.a + ' v ' + s.b + ': the feed has ' + pair.length + ' games for a series of ' + slots + '. Nothing in this series was touched.'); continue; }
-      let wa = 0, wb = 0, prev = -Infinity, failed = false;
+      let feederEnd = -Infinity;
+      for (const fid of sr.from || []) {
+        const fsr = fid && seriesById[fid];
+        for (const gm of (fsr && fsr.games) || []) {
+          const t = gm && gm.played && gm.date ? Date.parse(gm.date) : NaN;
+          if (Number.isFinite(t) && t > feederEnd) feederEnd = t;
+        }
+      }
+      let wa = 0, wb = 0, prev = feederEnd, failed = false;
       const stagedGames = [], stagedChanges = [], stagedUsed = [];
       for (let i = 0; i < pair.length; i++) {
         const g = pair[i]; const gid = sr.id + '-g' + (i + 1); const slot = sr.games[i];
@@ -142,7 +151,7 @@ export function decide({ X, F, P, names }, games) {
         const [home, away] = X.gameHosts(F, P2, sr, s.a, s.b, i);
         if (g.home !== home) { stop('host-mismatch', i, where + ': the feed has ' + g.home + ' at home but the bracket expects ' + home + ' to host this game'); failed = true; break; }
         if (slot.date && Math.abs(Date.parse(slot.date) - g.kickoff) > 36 * HOUR) { stop('date-mismatch', i, where + ': kickoff is more than 36 hours from the ' + slot.date + ' on file'); failed = true; break; }
-        if (g.kickoff <= prev) { stop('date-mismatch', i, where + ': kickoff is not after the previous game of the series'); failed = true; break; }
+        if (g.kickoff <= prev) { stop('date-mismatch', i, where + ': kickoff is not after ' + (i === 0 ? 'the feeder series finished' : 'the previous game of the series')); failed = true; break; }
         prev = g.kickoff;
         const res = playedFrom(g);
         if (res.code) { stop(res.code, i, where + ': ' + res.message + '. The bracket was left unchanged for this series.', { srcId: g.srcId }); failed = true; break; }

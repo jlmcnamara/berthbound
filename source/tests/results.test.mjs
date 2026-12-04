@@ -195,4 +195,13 @@ t('multiple unmatched or unusable games are all flagged instead of overwriting e
   assert.deepEqual(resB.r.flags.map(f => [f.code, f.srcId]), [['unusable-source-game', 'bad-1'], ['unusable-source-game', 'bad-2']]);
 });
 
+t('later-round games dated before their feeder series finished are flagged and left unchanged', () => {
+  const afterR1 = run(engineText, feed).text;
+  const earlySemi = row('CLT', 'CIN', 2, 0, '2026-11-20 00:30:00 UTC');
+  const res = run(afterR1, [...feed, earlySemi]);
+  assert.equal(res.r.changes.length, 0);
+  assert.equal(res.text, afterR1);
+  assert.deepEqual(res.r.flags.map(f => [f.code, f.gid]), [['date-mismatch', 'csE1-g1']]);
+});
+
 console.log(n + ' tests passed');
