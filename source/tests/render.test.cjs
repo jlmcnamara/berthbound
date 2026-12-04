@@ -68,10 +68,12 @@ if(quick){
   ({w,d,errors}=load('index.html',w.location.hash));
   ok(d.querySelector('button[data-gid="'+gid+'"][data-club="'+club+'"][aria-pressed=true]'),'quick pick restores from a shared URL');
 }
+ok(/^Playoffs so far: -?\d+\.\d% \(\d+-\d+ host goals, \d+ games?\)$/.test(d.querySelector('#edgeRef')?.textContent||''),'playoffs view shows live playoffs-so-far home edge reference');
 
 // 2. Old share link opens the replay
 ({w,d,errors}=load('index.html','#club=LA&set=f17.H.2-1'));
 ok(d.querySelector('#tab-dd').getAttribute('aria-selected')==='true'&&/\(1\)/.test(d.querySelector('#resetBtn').textContent),'old share link opens the replay with its result');
+ok(d.querySelector('#edgeRef')?.textContent==='2026 regular season: 13.5% (940-717 host goals, 510 games)','regular-season view shows 2026 regular-season home edge reference');
 
 // 3. Artifact preview build
 ({w,d,errors}=load('preview.html'));
