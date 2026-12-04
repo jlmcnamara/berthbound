@@ -1,17 +1,22 @@
 // ---------- App state and rendering ----------
 // Two views over one league: 'po' (MLS Cup Playoffs odds from the final table) and 'dd' (Decision Day replay).
 const PREVIEW=/*PREVIEW*/false;
-const state={leagueId:'mls-2026',view:'po',focus:'LA',poFocus:'LAFC',model:'ratings',homeEdge:10,sims:20000,seed:20261031,
+const state={leagueId:'mls-2026',view:'po',focus:'LA',poFocus:'LAFC',...CUP_DEFAULTS,
   forced:{},picks:{},fxOrder:'date',gmOrder:'date',res:null,poRes:null,poSt:null,poConv:{}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Zero simulated successes is not elimination, so the simulation alone never prints 0% or 100%;
 // only exact arithmetic or the real bracket can (see sure() and poPct()).
-function pct(p){ if(p===null||p===undefined) return '–'; if(p<=0) return '<0.1%'; if(p>=1) return '>99.9%'; if(p>0.9995) return '>99.9%'; if(p<0.0005) return '<0.1%'; if(p<0.1||p>0.9) return (p*100).toFixed(1)+'%'; return Math.round(p*100)+'%'; }
 function sure(p,status){ if(status==='in') return '100%'; if(status==='out') return '0%'; return pct(p); }
-function fmtWhen(iso){ try{ return new Date(iso).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}); }catch(e){ return iso; } }
-function fmtDay(iso){ try{ return new Date(iso).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric'}); }catch(e){ return iso; } }
-function fmtDate(iso){ try{ return new Date(iso).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}); }catch(e){ return iso; } }
+// Resolved once from the viewer's browser. Date-only fixture notes have no invented kickoff.
+const VIEWER_ZONE=Intl.DateTimeFormat().resolvedOptions().timeZone;
+function fmtLocal(iso,opts){
+  const date=new Date(iso);
+  return Number.isFinite(+date)?date.toLocaleString('en-US',{...opts,timeZone:VIEWER_ZONE}):iso;
+}
+function fmtWhen(iso){ return fmtLocal(iso,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}); }
+function fmtDay(iso){ return fmtLocal(iso,{weekday:'short',month:'short',day:'numeric'}); }
+function fmtDate(iso){ return fmtLocal(iso,{weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}); }
 function pctAt(p){ return Math.round(p*1000)/10; }
 const SHORT={NSH:'Nashville',NE:'New England',MIA:'Miami',CHI:'Chicago',CLT:'Charlotte',PHI:'Philadelphia',CIN:'Cincinnati',CLB:'Columbus',ORL:'Orlando',RBNY:'Red Bulls',NYC:'NYCFC',TOR:'Toronto',DC:'D.C. United',ATL:'Atlanta',MTL:'Montréal',
   VAN:'Vancouver',DAL:'Dallas',SJ:'San Jose',STL:'St. Louis',HOU:'Houston',LAFC:'LAFC',LA:'LA Galaxy',COL:'Colorado',SEA:'Seattle',RSL:'Real Salt Lake',POR:'Portland',SD:'San Diego',MIN:'Minnesota',ATX:'Austin',SKC:'Sporting KC'};
@@ -64,8 +69,13 @@ function renderViews(L){
   const box=$('#views'); if(!box) return; const has=!!L.playoffs;
   box.hidden=!has; if(!has) return;
   const tabs=[['po','Cup Playoffs'],['dd','Decision Day replay']];
-  box.innerHTML=tabs.map(([k,lbl])=>`<button type="button" role="tab" id="tab-${k}" aria-selected="${state.view===k}" aria-controls="app" data-view="${k}">${esc(lbl)}</button>`).join('');
-  box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ if(state.view===b.dataset.view) return; state.view=b.dataset.view; ensureRun(); render(); window.scrollTo&&window.scrollTo({top:0}); }));
+  box.innerHTML=tabs.map(([k,lbl])=>`<button type="button" role="tab" id="tab-${k}" aria-selected="${state.view===k}" aria-controls="app" tabindex="${state.view===k?0:-1}" data-view="${k}">${esc(lbl)}</button>`).join('');
+  const selectView=k=>{ if(state.view===k) return; state.view=k; ensureRun(); render(); $('#tab-'+k).focus({preventScroll:true}); window.scrollTo&&window.scrollTo({top:0}); };
+  $('#app').setAttribute('aria-labelledby','tab-'+state.view);
+  box.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click',()=>selectView(b.dataset.view));
+    b.addEventListener('keydown',e=>{ const k=({ArrowLeft:b.dataset.view==='po'?'dd':'po',ArrowRight:b.dataset.view==='po'?'dd':'po',Home:'po',End:'dd'})[e.key]; if(k){ e.preventDefault(); selectView(k); } });
+  });
 }
 function controlsCommon(){
   return `<div class="ctl"><label for="modelSel">Match model</label><select id="modelSel"><option value="ratings" ${state.model==='ratings'?'selected':''}>Strength from goals for and against</option><option value="even" ${state.model==='even'?'selected':''}>Every club equal (home edge only)</option></select></div>
@@ -151,24 +161,28 @@ function renderPOSnap(L,F,P,errs){
 }
 function renderPO(L){
   const {errs,F}=fin(L); const P=L.playoffs;
-  $('#asof').textContent='Data as of '+fmtDate(P.asOf)+(P.roundDates.wc?' · Wild Card '+P.roundDates.wc:'');
+  $('#asof').textContent='Data as of '+fmtDate(P.asOf);
   renderPOSnap(L,F,P,errs);
   if(errs.length||!state.poRes){ $('#app').innerHTML=`<p class="method">Odds will return once the final table passes its data check.</p>`; return; }
   const res=state.poRes, st=state.poSt; const idx=Object.fromEntries(F.teams.map((t,i)=>[t.id,i]));
   const seeded=P.seeds.East.concat(P.seeds.West); if(!seeded.includes(state.poFocus)) state.poFocus=P.seeds.West[0];
   const fid=state.poFocus, fi=idx[fid], ft=F.teams[fi];
-  const {h,top}=poHeadline(L,F,P,res,st);
+  const {top}=poHeadline(L,F,P,res,st);
   const sh=P.shield, shT=F.teams[idx[sh]], W=L.format.points.H[0];
   const shPts=shT.w*W+shT.d;
   const nPicks=Object.keys(state.picks).length;
-  const lead=top.length?`${short(top[0].id)} win MLS Cup in ${pct(top[0].p)} of ${res.S.toLocaleString('en-US')} simulated playoffs, ${short(top[1].id)} in ${pct(top[1].p)}.`:'';
+  const lead=top.length?`${short(top[0].id)} win MLS Cup in ${pct(top[0].p)} of ${res.S.toLocaleString('en-US')} simulated playoffs${top[1]?`, ${short(top[1].id)} in ${pct(top[1].p)}`:''}.`:'';
   const standfirst=`The regular season is done. ${shT.name} won the Supporters’ Shield with ${shPts} points, a league record, and the eighteen-club bracket is set. ${lead} ${nPicks?`That includes the ${nPicks} result${nPicks>1?'s':''} you picked.`:'Pick who advances from any Wild Card or Round One game and the whole bracket recomputes.'}`;
   const tiles=[['r1','Round One',P.roundDates.r1],['cs','Conf. semifinal',P.roundDates.cs],['cf','Conf. final',P.roundDates.cf],['cup','MLS Cup final',P.roundDates.cup],['champ','Lifts the Cup','Wins the final']];
   const tileVal=k=>{ const p=k==='champ'?res.champ[fi]/res.S:res.reach[k][fi]/res.S; return {p,txt:poPct(p,fid,k,st,P)}; };
-  let html=`<div class="hero pohero"><div class="story"><div><div class="kicker">MLS · Cup Playoffs 2026 · ${esc(poStage(P,st))}</div><h1>${esc(h)}</h1><p class="standfirst">${esc(standfirst)}</p></div>
+  let html=`<section class="hero pohero" aria-labelledby="cupRaceTitle">
+    ${renderCupOdds(L,F,P,res,st,idx)}
+    <div class="story">${renderNextPick(F,P,res,st,fid)}
     <div><div class="pick"><label for="poFocusSel">Follow</label><select id="poFocusSel">${['East','West'].map(c=>`<optgroup label="${c}ern Conference">${P.seeds[c].map((id,k)=>`<option value="${id}" ${id===fid?'selected':''}>${k+1}. ${esc(F.teams[idx[id]].name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
-    <div class="tiles">${tiles.map(([k,lbl,sub],i)=>{ const v=tileVal(k); return `<div class="tile ${i===4?'red':''}"><div class="lbl">${esc(lbl)}</div><div class="val num">${v.txt}</div><div class="sub">${esc(sub||(st.elim.has(fid)?'Eliminated':'Dec 18'))}</div></div>`; }).join('')}</div></div></div>
-    ${renderCupOdds(L,F,P,res,st,idx)}</div>`;
+    <div class="tiles">${tiles.map(([k,lbl,sub],i)=>{ const v=tileVal(k); return `<div class="tile ${i===4?'red':''}"><div class="lbl">${esc(lbl)}</div><div class="val num">${v.txt}</div><div class="sub">${esc(sub||(st.elim.has(fid)?'Eliminated':'Dec 18'))}</div></div>`; }).join('')}</div></div>
+      ${renderCupOdds(L,F,P,res,st,idx,true)}
+      <p class="standfirst">${esc(standfirst)}</p>
+    </div></section>`;
   html+=`<div class="controls">${controlsCommon()}<div class="actions">${shareBtn()}<button type="button" id="rerunBtn">Reshuffle</button><button type="button" id="clearPicks" class="btn-primary" ${nPicks?'':'disabled'}>Clear picks${nPicks?` (${nPicks})`:''}</button></div></div>`;
   html+=`<section><div class="sechead"><h2>The bracket</h2><div class="sub">Each card shows who wins that matchup, from ${res.S.toLocaleString('en-US')} simulated playoffs. <span id="shareMsg" class="msg" aria-live="polite"></span></div></div>
     <div class="bracket">${['East','West'].map(c=>renderBracketConf(L,F,P,res,st,c,fid)).join('')}</div>${renderCupCard(L,F,P,res,st,fid)}</section>`;
@@ -180,12 +194,50 @@ function renderPO(L){
     <p class="source">${esc(L.playoffSources)}</p>`;
   $('#app').innerHTML=html; bindPO(L);
 }
-function renderCupOdds(L,F,P,res,st,idx){
+function historyDelta(id){
+  const opening=CUP_HISTORY.find(x=>x.label==='After Wild Card');
+  const latest=CUP_HISTORY.at(-1);
+  if(!opening||opening===latest) return '';
+  const points=(latest.odds[id]-opening.odds[id])*100;
+  if(Math.abs(points)<.05) return '<span class="delta" aria-label="No change since before Round One">0.0</span>';
+  const txt=(points>0?'+':'')+points.toFixed(1);
+  return `<span class="delta ${points>0?'up':'down'}" aria-label="${points>0?'Up':'Down'} ${Math.abs(points).toFixed(1)} percentage points since before Round One">${txt}</span>`;
+}
+function renderHistory(id){
+  if(CUP_HISTORY.length<2) return '';
+  return `<details class="race-history"><summary>${esc(short(id))} odds history</summary><p>Published results only, using the default model. Scenario picks do not change these figures.</p><dl>${CUP_HISTORY.map(x=>`<div><dt>${esc(x.label)}${x.date?' ('+esc(fmtDay(x.date))+')':''}</dt><dd>${esc(x.champion===id?'100%':x.out.includes(id)?'Out':pct(x.odds[id]))}</dd></div>`).join('')}</dl></details>`;
+}
+function renderCupOdds(L,F,P,res,st,idx,details=false){
   const rows=P.seeds.East.concat(P.seeds.West).map(id=>({id,p:res.champ[idx[id]]/res.S,out:st.elim.has(id)})).sort((a,b)=>(a.out-b.out)||(b.p-a.p));
-  const dom=Math.max(0.1,Math.ceil(Math.max(...rows.map(r=>r.p))*10)/10);
-  return `<div class="cupodds" aria-label="MLS Cup odds by club"><div class="ct">Who lifts MLS Cup</div><div class="cs">Chance to win it all · tap a club to follow it</div>
-    ${rows.map(r=>`<button type="button" class="cuprow ${r.out?'gone':''}" data-club="${r.id}" aria-current="${r.id===state.poFocus}"><span class="sd">${seedLabel(P,r.id)}</span><span class="nm">${esc(short(r.id))}</span><span class="bar"><i class="${seedOf(P,r.id).conf==='East'?'e':''}" style="--w:${(r.p/dom*100).toFixed(1)}%"></i></span><span class="pv num">${r.out?'Out':poPct(r.p,r.id,'champ',st,P)}</span></button>`).join('')}
-    <div class="cupnote">Dark bars West, light bars East. Seed shown as conference and number.</div></div>`;
+  const featured=rows.slice(0,5);
+  if(!featured.some(r=>r.id===state.poFocus)) featured.push(rows.find(r=>r.id===state.poFocus));
+  const others=rows.filter(r=>!featured.includes(r));
+  const row=r=>`<button type="button" class="cuprow ${r.out?'gone':''}" data-club="${r.id}" aria-current="${r.id===state.poFocus}">
+    <span class="sd" title="${seedOf(P,r.id).conf} seed ${seedOf(P,r.id).seed}">${seedLabel(P,r.id)}</span><span class="nm">${esc(short(r.id))}</span>
+    <span class="bar" aria-hidden="true"><i class="${seedOf(P,r.id).conf==='East'?'e':''}" style="--w:${(r.p*100).toFixed(3)}%"></i></span>
+    <span class="pv num">${r.out?'Out':poPct(r.p,r.id,'champ',st,P)}</span>${historyDelta(r.id)}</button>`;
+  if(details) return `<div class="race-extras"><details class="race-more"><summary>All other clubs (${others.length})</summary>${others.map(row).join('')}</details>${renderHistory(state.poFocus)}</div>`;
+  return `<div class="cupodds" aria-label="MLS Cup odds by club"><div class="kicker">${esc(poStage(P,st))} &middot; ${Object.keys(state.picks).length?'Your scenario':'Latest results'}</div>
+    <h1 id="cupRaceTitle">Who lifts MLS Cup?</h1>
+    <div class="race-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+    <div class="race-rows">${featured.map(row).join('')}</div>
+    <div class="cupnote">Title odds. Select a club to follow its path. ${CUP_HISTORY.length>2?'Signed changes are points since before Round One.':''}</div></div>`;
+}
+function renderNextPick(F,P,res,st,fid){
+  const games=gameRows(F,P,st);
+  const mine=games.find(g=>[g.home,g.away].includes(fid)&&(!st.series[g.sid].winner||Boolean(state.picks[g.gid])));
+  const pick=mine||games.find(g=>!st.series[g.sid].winner)||games[0];
+  const status=st.champion===fid?'Won MLS Cup':st.elim.has(fid)?'Eliminated':null;
+  if(!pick) return `<div class="next-pick"><h2>${esc(short(fid))} path</h2><p>${status||'Next opponent not yet known.'} No games available to pick.</p></div>`;
+  const other=pick.home===fid?pick.away:pick.home;
+  const winner=st.series[pick.sid].winner;
+  const advance=mine?(winner?(winner===fid?'Through':'Out'):pct((res.occ[pick.sid]?.[fid]||0)/res.S)):'';
+  return `<div class="next-pick"><div class="next-label">${esc(short(fid))} path</div>
+    <h2>${mine?`vs. ${esc(short(other))}`:status||'Next opponent TBD'}</h2>
+    <p>${mine?'':esc(short(pick.home)+' vs. '+short(pick.away))+' &middot; '}${esc(gameWhen(pick.gm,true)||'Date TBD')}${pick.gm.date?'':' (time TBD)'}${mine?` &middot; <b>${advance}${winner?'':' to advance'}</b>`:''}</p>
+    <div class="next-buttons" role="group" aria-label="Pick who wins ${esc(short(pick.home))} vs. ${esc(short(pick.away))}">
+      ${[pick.home,pick.away].map(id=>`<button type="button" data-gid="${pick.gid}" data-club="${id}" aria-pressed="${state.picks[pick.gid]===id}">${esc(short(id))} wins</button>`).join('')}
+    </div></div>`;
 }
 function sideRow(P,id,p,cls,sub,txt){ return `<div class="side ${cls}"><span class="sd num">${esc(seedLabel(P,id))}</span><span class="nm">${esc(short(id))}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="pv num" style="--p:${pctAt(Math.min(1,p))}%">${txt||pct(p)}</span></div>`; }
 function seriesCard(L,F,P,res,st,sr,fid,pos){
@@ -218,7 +270,7 @@ function renderBracketConf(L,F,P,res,st,c,fid){
   g+=seriesCard(L,F,P,res,st,S('cs'+l+'1'),fid,'grid-column:3;grid-row:2 / span 2');
   g+=seriesCard(L,F,P,res,st,S('cs'+l+'2'),fid,'grid-column:3;grid-row:4 / span 2');
   g+=seriesCard(L,F,P,res,st,S('cf'+l),fid,'grid-column:4;grid-row:2 / span 4');
-  return `<div class="bconf"><h3>${c}ern Conference<span>${esc(short(P.seeds[c][0]))} is the No. 1 seed</span></h3><div class="bscroll"><div class="bgrid">${g}</div></div></div>`;
+  return `<div class="bconf"><h3>${c}ern Conference<span>${esc(short(P.seeds[c][0]))} is the No. 1 seed</span></h3><div class="bscroll" tabindex="0" role="region" aria-label="${c}ern Conference bracket, scroll for later rounds"><div class="bgrid">${g}</div></div></div>`;
 }
 function renderCupCard(L,F,P,res,st,fid){
   const S=res.S; const fin=sid=>{ const s=st.series[sid]; if(s.winner) return [[s.winner,S]]; return Object.entries(res.occ[sid]||{}).sort((a,b)=>b[1]-a[1]).slice(0,3); };
@@ -250,12 +302,12 @@ function renderGames(L,F,P,res,st,idx,fid){
       <div class="lev num">${lev}</div></div>`; };
   if(state.gmOrder==='lev'){
     const sw=r=>{ if(state.picks[r.gid]) return -1; const si=res.slots.findIndex(x=>x.id===r.gid); const l=poLev(res,si,fi); return (l.p[0]===null||l.p[1]===null)?0:Math.abs(l.p[0]-l.p[1])*(l.played/res.S); };
-    return `<div class="fxgroup"><h4>Ranked by how much each game moves ${esc(short(fid))}<span>weighted by the chance the game is played</span></h4>${rows.slice().sort((a,b)=>sw(b)-sw(a)).map(row).join('')}</div>`;
+    return `<div class="fxgroup"><h3>Ranked by how much each game moves ${esc(short(fid))}<span>weighted by the chance the game is played</span></h3>${rows.slice().sort((a,b)=>sw(b)-sw(a)).map(row).join('')}</div>`;
   }
   const key=r=>r.round==='r1'?(r.g===0?'r1a':'r1b'):r.round;
   const groups=[['wc','Wild Card',P.roundDates.wc+' · single game, a draw goes straight to penalties'],['r1a','Round One, Game 1','Best of 3 · a draw goes straight to penalties'],['r1b','Round One, Games 2 and 3','Game 3 only if the series is tied 1-1'],['cs','Conference Semifinals',P.roundDates.cs+' · extra time, then penalties'],['cf','Conference Finals',P.roundDates.cf],['cup','MLS Cup',P.roundDates.cup]];
   return groups.map(([k,t,n])=>{ const rs=rows.filter(r=>key(r)===k); if(!rs.length) return '';
-    const body=`<div class="fxgroup"><h4>${esc(t)}<span>${esc(n)}</span></h4>${rs.map(row).join('')}</div>`;
+    const body=`<div class="fxgroup"><h3>${esc(t)}<span>${esc(n)}</span></h3>${rs.map(row).join('')}</div>`;
     if(k==='r1b'&&!rs.some(r=>state.picks[r.gid])) return `<details class="more"><summary>${esc(t)} (${rs.length} more)</summary>${body}</details>`;
     return body; }).join('');
 }
@@ -271,15 +323,22 @@ function renderFinalConf(L,F,P,g,fid){
 }
 function poScenarioText(L){ const {F}=fin(L); const idx=Object.fromEntries(F.teams.map((t,i)=>[t.id,i])); const p=state.poRes?state.poRes.champ[idx[state.poFocus]]/state.poRes.S:null; const n=Object.keys(state.picks).length;
   return F.teams[idx[state.poFocus]].name+' MLS Cup odds: '+pct(p)+(n?' with '+n+' pick'+(n>1?'s':''):'')+' on Berthbound'; }
+function animateRace(before){
+  if(!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) return;
+  for(const bar of document.querySelectorAll('.cuprow .bar i')){
+    const from=before[bar.closest('.cuprow').dataset.club], to=bar.style.getPropertyValue('--w');
+    if(from&&from!==to) bar.animate([{width:from},{width:to}],{duration:260,easing:'ease-out'});
+  }
+}
 function bindPO(L){
   bindCommon();
-  const setFocus=id=>{ state.poFocus=id; render(); };
+  const setFocus=(id,origin)=>{ state.poFocus=id; render(); const next=origin==='row'?[...document.querySelectorAll('.cuprow')].find(b=>b.dataset.club===id):$('#poFocusSel'); next?.focus({preventScroll:true}); };
   $('#poFocusSel').addEventListener('change',e=>setFocus(e.target.value));
-  document.querySelectorAll('.cuprow').forEach(b=>b.addEventListener('click',()=>setFocus(b.dataset.club)));
+  document.querySelectorAll('.cuprow').forEach(b=>b.addEventListener('click',()=>setFocus(b.dataset.club,'row')));
   document.querySelectorAll('tr[data-club]').forEach(tr=>{ const go=()=>setFocus(tr.dataset.club); tr.addEventListener('click',go); tr.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }); });
   $('#gmOrder').addEventListener('change',e=>{ state.gmOrder=e.target.value; render(); });
   $('#clearPicks').addEventListener('click',()=>{ state.picks={}; runPO(); render(); });
-  document.querySelectorAll('.gm .toggles button').forEach(b=>b.addEventListener('click',()=>{ const g=b.dataset.gid,c=b.dataset.club; if(state.picks[g]===c) delete state.picks[g]; else state.picks[g]=c; runPO(); render(); }));
+  document.querySelectorAll('button[data-gid][data-club]').forEach(b=>b.addEventListener('click',()=>{ const g=b.dataset.gid,c=b.dataset.club; const group=b.closest('.next-buttons')?'.next-buttons':'.gm'; const widths=Object.fromEntries([...document.querySelectorAll('.cuprow .bar i')].map(el=>[el.closest('.cuprow').dataset.club,el.style.getPropertyValue('--w')])); if(state.picks[g]===c) delete state.picks[g]; else state.picks[g]=c; runPO(); render(); animateRace(widths); const replacement=[...document.querySelectorAll(group+' button[data-gid]')].find(x=>x.dataset.gid===g&&x.dataset.club===c); (replacement||$('.next-buttons button')||$('#poFocusSel')).focus({preventScroll:true}); }));
   bindShare(L,poScenarioText(L));
 }
 
