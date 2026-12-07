@@ -1,6 +1,6 @@
 # Berthbound results updater (pilot). Final MLS Cup playoff scores only: no live odds, no model calls, no webhooks.
 # It proposes a pull request when a result is new or corrected. It never pushes to main and never merges.
-# How it works and how to turn the schedule on: source/results/README.md
+# How it works: source/results/README.md
 name: Results update
 
 on:
@@ -16,11 +16,10 @@ on:
       - source/results/**
       - source/tests/results.test.mjs
       - source/tests/fixtures/results/**
-  # The schedule is OFF for the pilot. To turn it on, uncomment the two lines below on main.
-  # Times are UTC: every 2 hours on the semifinal, conference final and cup days plus the two days after each.
-  # The updater also skips any scheduled run outside the match windows in source/results/config.json.
+      - source/src/engine.js
+  # Fixed December heartbeat (UTC). Only config.json match windows can trigger a feed read.
   schedule:
-    - cron: '23 */2 5-8,11-14,18-20 12 *'
+    - cron: '23 */2 * 12 *'
 
 permissions:
   contents: read
@@ -49,7 +48,16 @@ jobs:
           python3 --version
           node source/tests/results.test.mjs
 
+      - name: Verify the proposed public build without reading the feed
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 source/build.py
+          cmp source/dist/index.html index.html
+          node source/tests/engine.test.mjs
+          node source/tests/presentation.test.cjs
+
       - name: Fetch and validate final scores
+        if: github.event_name != 'pull_request'
         id: update
         env:
           SCHEDULED: ${{ github.event_name == 'schedule' && '--scheduled' || '' }}
@@ -96,6 +104,7 @@ jobs:
         run: echo "Dry run. Nothing left this runner. No branch, pull request or issue was touched." >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request'
         with:
           name: results
           path: ${{ runner.temp }}/results
@@ -106,6 +115,7 @@ jobs:
     needs: check
     if: >-
       github.event_name != 'pull_request' &&
+      github.ref_name == github.event.repository.default_branch &&
       (github.event_name == 'schedule' || inputs.dry_run == false) &&
       needs.check.outputs.outcome != 'outside-window' &&
       needs.check.outputs.outcome != 'season-complete'
@@ -125,13 +135,26 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
+      - name: Reject stale proposals after another merge
+        id: base
+        run: |
+          set -euo pipefail
+          REMOTE_BASE="$(git ls-remote --exit-code origin "refs/heads/$BASE" | cut -f1)"
+          if [ "$REMOTE_BASE" != "$GITHUB_SHA" ]; then
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::The default branch advanced. The next scheduled run will recheck from the new base."
+          else
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/download-artifact@v8
+        if: steps.base.outputs.current == 'true'
         with:
           name: results
           path: ${{ runner.temp }}/results
 
       - name: Propose the results as a pull request (never pushes to the base branch, never merges)
-        if: env.CHANGED == 'true'
+        if: steps.base.outputs.current == 'true' && env.CHANGED == 'true'
         run: |
           set -euo pipefail
           R="$RUNNER_TEMP/results"
@@ -143,13 +166,22 @@ jobs:
           git add -A
           git commit -q -m "$TITLE" -m "Proposed by the results updater. Source: $(jq -r '.source.name + " (" + .source.license + ")"' "$R/report.json")."
           NEW_TREE="$(git rev-parse 'HEAD^{tree}')"
-          OLD_TREE="$(git fetch -q origin "$BRANCH" 2>/dev/null && git rev-parse 'FETCH_HEAD^{tree}' || echo none)"
+          OLD_HEAD="$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)"
+          OLD_TREE=none
+          if [ -n "$OLD_HEAD" ]; then
+            git fetch -q origin "$OLD_HEAD"
+            OLD_TREE="$(git rev-parse "${OLD_HEAD}^{tree}")"
+          fi
           PR="$(gh pr list --head "$BRANCH" --base "$BASE" --state open --json number --jq '.[0].number // empty')"
           if [ "$NEW_TREE" = "$OLD_TREE" ] && [ -n "$PR" ]; then
             echo "Pull request #$PR already proposes exactly these results. Staying quiet."
             exit 0
           fi
-          git push --force origin "$BRANCH"
+          if [ "$(git ls-remote --exit-code origin "refs/heads/$BASE" | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo "::error::The default branch advanced during preparation. No proposal was pushed."
+            exit 1
+          fi
+          git push --force-with-lease="refs/heads/$BRANCH:$OLD_HEAD" origin "HEAD:refs/heads/$BRANCH"
           if [ -z "$PR" ]; then
             gh pr create --head "$BRANCH" --base "$BASE" --title "$TITLE" --body-file "$R/pr-body.md"
           else
@@ -157,6 +189,7 @@ jobs:
           fi
 
       - name: Keep one issue open while something needs a look
+        if: steps.base.outputs.current == 'true'
         run: |
           set -euo pipefail
           R="$RUNNER_TEMP/results"

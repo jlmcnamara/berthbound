@@ -110,7 +110,7 @@ export function validateBracket(X, F, P) {
 }
 
 // ---------- Decide: which results are new, which are corrected, which need a person ----------
-export function decide({ X, F, P, names }, games) {
+export function decide({ X, F, P, names }, games, { window = null, now = Date.now() } = {}) {
   const P2 = clone(P); const changes = new Map(); const flags = new Map(); const used = new Set(); const blocked = new Set();
   const label = (sr, i) => X.ROUND_LABEL[sr.round] + (sr.type === 'bo3' ? ' Game ' + (i + 1) : '');
   const flag = (code, sr, i, message, extra) => flags.set(code + '|' + (sr ? sr.id : '') + '|' + (i ?? '') + '|' + (extra && extra.srcId || ''), { code, sid: sr ? sr.id : null, gid: sr && i != null ? sr.id + '-g' + (i + 1) : null, message, ...extra });
@@ -209,6 +209,18 @@ export function decide({ X, F, P, names }, games) {
   if (refused) {
     flag('proposal-refused', null, null, 'No results were changed: ' + refused + '.');
     return finish({ X, F, P, names }, P, [], flags, games, inScope, used);
+  }
+  // Missing is different from unchanged. Once a single-elimination match is overdue,
+  // keep the last good bracket and flag the missing validated final, without inventing a score.
+  if (window) for (const sr of P2.series) {
+    if (sr.round !== window.round || sr.type !== 'single' || blocked.has(sr.id)) continue;
+    const slot = sr.games?.[0];
+    if (!slot || slot.played) continue;
+    const due = slot.date
+      ? Date.parse(slot.date) + 6 * HOUR
+      : Date.parse(window.to + 'T05:00:00Z') + 30 * HOUR;
+    if (now >= due) flag('final-not-confirmed', sr, 0,
+      label(sr, 0) + ' (' + sr.id + '): no validated final after the feed grace period. The last good bracket was kept.');
   }
   return finish({ X, F, P, names }, P2, [...changes.values()], flags, games, inScope, used);
 }

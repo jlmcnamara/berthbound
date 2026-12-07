@@ -141,7 +141,40 @@ t('bracket check and single-game rule hold on their own', () => {
 t('scheduled runs only look during match windows', () => {
   const w = s => inWindow(cfg, Date.parse(s));
   assert.equal(w('2026-12-04T20:00:00Z'), null); assert.equal(w('2026-12-05T15:00:00Z'), null); assert.equal(w('2026-12-05T17:00:00Z').round, 'cs');
-  assert.equal(w('2026-12-08T16:00:00Z').round, 'cs'); assert.equal(w('2026-12-08T18:00:00Z'), null); assert.equal(w('2026-12-12T03:00:00Z').round, 'cf'); assert.equal(w('2026-12-19T06:00:00Z').round, 'cup'); assert.equal(w('2026-12-21T00:00:00Z'), null);
+  assert.equal(w('2026-12-08T16:00:00Z').round, 'cs'); assert.equal(w('2026-12-08T18:00:00Z'), null); assert.equal(w('2026-12-12T03:00:00Z'), null); assert.equal(w('2026-12-12T16:23:00Z').round, 'cf'); assert.equal(w('2026-12-14T16:23:00Z').round, 'cf'); assert.equal(w('2026-12-14T18:23:00Z'), null); assert.equal(w('2026-12-19T06:00:00Z').round, 'cup'); assert.equal(w('2026-12-21T00:00:00Z'), null);
+});
+
+t('conference finals: a late feed is flagged once per missing match, then clears without a duplicate result', () => {
+  const load = t => loadEngine(t, playoffText, cfg.league);
+  const window = cfg.windows.find(w => w.round === 'cf');
+  const east = row('NE', 'CLT', 1, 0, '2026-12-12 23:30:00 UTC');
+  const west = row('VAN', 'STL', 2, 1, '2026-12-13 02:00:00 UTC');
+  const semis = [
+    row('CLT', 'CIN', 3, 1, '2026-12-06 17:00:00 UTC'),
+    row('NE', 'CLB', 2, 1, '2026-12-06 00:30:00 UTC'),
+    row('VAN', 'SJ', 4, 2, '2026-12-06 23:30:00 UTC'),
+    row('DAL', 'STL', 0, 2, '2026-12-06 20:45:00 UTC'),
+  ];
+  const applied = run(engineText, [...feed, ...semis]).text;
+  const text = applied.replace("from:['csE1','csE2'],games:[{day:'Dec 11 or 12'}]", "from:['csE1','csE2'],games:[{date:'2026-12-12T23:30:00Z'}]")
+    .replace("from:['csW1','csW2'],games:[{day:'Dec 11 or 12'}]", "from:['csW1','csW2'],games:[{date:'2026-12-13T02:00:00Z'}]");
+  const e = load(text);
+  assert.equal(e.P.series.find(sr => sr.id === 'cfW').games[0].date, '2026-12-13T02:00:00Z');
+  const atTime = (base, time, extras) => decide(base, normalizeAsa([...feed, ...semis, ...extras], cfg), { window, now: Date.parse(time) });
+  const early = atTime(e, '2026-12-13T04:00:00Z', []);
+  assert.deepEqual(early.flags, []);
+  const late = atTime(e, '2026-12-13T10:00:00Z', [east]);
+  assert.deepEqual(late.flags.map(f => [f.code, f.gid]), [['final-not-confirmed', 'cfW-g1']]);
+  assert.equal(late.changes[0].gid, 'cfE-g1');
+  assert.equal(late.P2.series.find(sr => sr.id === 'cfW').games[0].played, undefined);
+  assert.equal(atTime(e, '2026-12-13T12:00:00Z', [east]).flagFingerprint, late.flagFingerprint);
+  const recovered = atTime(e, '2026-12-13T12:00:00Z', [east, west]);
+  assert.deepEqual(recovered.flags, []);
+  assert.deepEqual(recovered.changes.map(c => c.gid), ['cfE-g1', 'cfW-g1']);
+  const rebuilt = applyToText(text, playoffText, cfg, e, recovered.P2).text;
+  const again = atTime(load(rebuilt), '2026-12-13T14:00:00Z', [east, west]);
+  assert.deepEqual(again.changes, []);
+  assert.deepEqual(again.flags, []);
 });
 
 t('command line: dry run writes nothing, --write writes once, a second run is unchanged, a broken feed keeps the last good data', () => {

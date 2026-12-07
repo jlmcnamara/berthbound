@@ -98,7 +98,7 @@ const LEAGUES = [
     SEA:[12,10,12,44,46],RSL:[13,6,15,53,52],MIN:[11,11,12,56,58],LA:[11,11,12,50,57],COL:[12,7,15,47,50],SD:[9,11,14,57,63],ATX:[8,10,16,42,65],SKC:[7,5,22,40,81]
   }, // [w,d,l,gf,ga]
   playoffs:{
-    asOf:'2026-12-06T19:12:46Z',
+    asOf:'2026-12-07T02:40:27Z',
     resultsThrough:'Conference Semifinals, Sun Dec 6',
     firstKickoff:'2026-11-20T00:30:00Z',
     checkedAgainst:'MLSsoccer.com field, format and Round One schedule announcements (Nov 8), matched by SI and theScore',
@@ -120,10 +120,10 @@ const LEAGUES = [
       {id:'r1W2',conf:'West',round:'r1',type:'bo3',a:'DAL',b:'POR',games:[{date:'2026-11-21T21:00:00Z',played:{hg:3,ag:0}},{date:'2026-11-29T03:30:00Z',played:{hg:2,ag:2,pk:'DAL'}},{day:'Wed, Dec 2'}]},
       {id:'csE1',conf:'East',round:'cs',type:'single',a:null,b:null,from:['r1E1','r1E4'],games:[{date:'2026-12-06T17:00:00Z',played:{hg:3,ag:1}}]},
       {id:'csE2',conf:'East',round:'cs',type:'single',a:null,b:null,from:['r1E3','r1E2'],games:[{date:'2026-12-06T00:30:00Z',played:{hg:2,ag:1}}]},
-      {id:'csW1',conf:'West',round:'cs',type:'single',a:null,b:null,from:['r1W1','r1W4'],games:[{day:'Dec 5 or 6'}]},
-      {id:'csW2',conf:'West',round:'cs',type:'single',a:null,b:null,from:['r1W3','r1W2'],games:[{day:'Dec 5 or 6'}]},
-      {id:'cfE',conf:'East',round:'cf',type:'single',a:null,b:null,from:['csE1','csE2'],games:[{day:'Dec 11 or 12'}]},
-      {id:'cfW',conf:'West',round:'cf',type:'single',a:null,b:null,from:['csW1','csW2'],games:[{day:'Dec 11 or 12'}]},
+      {id:'csW1',conf:'West',round:'cs',type:'single',a:null,b:null,from:['r1W1','r1W4'],games:[{date:'2026-12-06T23:30:00Z',played:{hg:4,ag:2}}]},
+      {id:'csW2',conf:'West',round:'cs',type:'single',a:null,b:null,from:['r1W3','r1W2'],games:[{date:'2026-12-06T20:45:00Z',played:{hg:0,ag:2}}]},
+      {id:'cfE',conf:'East',round:'cf',type:'single',a:null,b:null,from:['csE1','csE2'],games:[{date:'2026-12-12T23:30:00Z'}]},
+      {id:'cfW',conf:'West',round:'cf',type:'single',a:null,b:null,from:['csW1','csW2'],games:[{date:'2026-12-13T02:00:00Z'}]},
       {id:'cup',conf:'MLS',round:'cup',type:'single',a:null,b:null,from:['cfE','cfW'],games:[{day:'Fri, Dec 18'}]}
     ]
   },

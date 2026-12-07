@@ -1,4 +1,4 @@
-# Results updater (pilot)
+# Results updater
 
 Keeps the MLS Cup playoff scores in `source/src/engine.js` current without AI. It handles final results only, not live scores or odds. It is a plain Node script with no dependencies and no model calls. It never pushes to `main` and never merges.
 
@@ -23,6 +23,7 @@ Keeps the MLS Cup playoff scores in `source/src/engine.js` current without AI. I
 | Feed has fewer games than are on file, the wrong host, a date more than 36 hours off, or an extra game | That series is left unchanged and flagged. |
 | A correction would change who advanced and later games are already on file | Nothing is changed. Flagged for a person. |
 | A final that fits no decided matchup | Ignored and flagged. |
+| An expected single-elimination final is late | In the scheduled window, flag it after six hours from a confirmed kickoff or six hours past the last fixture day if the time isn't known. Continue polling and clear the flag once a validated result arrives. |
 
 Flags show in the run summary. On a real (not dry) run they also open one issue, "Results updater needs a look", which updates only when the flags change and closes itself when they clear.
 
@@ -38,17 +39,13 @@ node source/results/update-results.mjs --write     # also edits source/src/engin
 
 In GitHub: Actions, "Results update", Run workflow. `dry_run` is on by default and opens nothing. Turn it off to let the run open a pull request.
 
-## Turning on the schedule
+## Scheduled operation
 
-The schedule is off in the pilot. To turn it on:
+GitHub Actions wakes every two hours in December at minute 23 UTC. The job reads the feed only inside the dated windows in `config.json` (11 am Eastern on the first match day through 36 hours after the end of the last match day). This also allows Cup corrections after the champion is recorded. Pull request builds use saved test data and never call the live feed. Only the default branch can propose a live update. If it advances during a run, the old run backs off rather than overwriting a fresh proposal; the next scheduled run uses the new base.
 
-1. Merge this to `main`. GitHub only runs schedules from the default branch.
-2. In the repo: Settings, Actions, General, Workflow permissions, tick "Allow GitHub Actions to create and approve pull requests". Without it the run cannot open its pull request.
-3. Do one manual run with `dry_run` off and check the pull request it opens.
-4. Uncomment the two `schedule` lines in `.github/workflows/results-update.yml`.
-5. Stop any other updater that pushes results to `main`, so two updaters do not race.
+For a changed match day, update `config.json` and the verified fixture in `source/src/engine.js`; no second list of match dates in the cron. For a new season or fixtures outside December, review both the calendar-month cadence and the season data. The [MLS conference finals announcement](https://www.mlssoccer.com/news/mls-announces-schedule-for-audi-2026-mls-cup-playoffs-conference-finals) puts both 2026 conference finals on Dec 12 at 6:30 and 9:00 pm ET. The feeder supplies final scores, not authoritative advance scheduling or live odds.
 
-Scheduled runs only read the feed inside the match windows in `config.json` (from 11 am Eastern on the first match day of a round until 36 hours after its last match day) and stop once the cup is decided. If a round's dates move, edit `windows` and the cron days together.
+Use the GitHub Actions run and linked PR or issue as the receipt. A green dry run does not prove a scheduled proposal was sent, and a PR does not mean that Pages deployed. Keep one active live results writer. This workflow does not control any previous Claude schedule. Never bypass the owner merge gate to recover a delayed run.
 
 ## Source
 
