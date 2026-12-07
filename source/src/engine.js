@@ -98,8 +98,8 @@ const LEAGUES = [
     SEA:[12,10,12,44,46],RSL:[13,6,15,53,52],MIN:[11,11,12,56,58],LA:[11,11,12,50,57],COL:[12,7,15,47,50],SD:[9,11,14,57,63],ATX:[8,10,16,42,65],SKC:[7,5,22,40,81]
   }, // [w,d,l,gf,ga]
   playoffs:{
-    asOf:'2026-12-03T05:50:39Z',
-    resultsThrough:'Round One Game 3, Wed Dec 2',
+    asOf:'2026-12-06T19:12:46Z',
+    resultsThrough:'Conference Semifinals, Sun Dec 6',
     firstKickoff:'2026-11-20T00:30:00Z',
     checkedAgainst:'MLSsoccer.com field, format and Round One schedule announcements (Nov 8), matched by SI and theScore',
     seeds:{East:['NSH','MIA','NE','CHI','CLT','PHI','CLB','ORL','CIN'],West:['VAN','DAL','STL','SJ','HOU','LAFC','POR','SEA','RSL']},
@@ -118,8 +118,8 @@ const LEAGUES = [
       {id:'r1W4',conf:'West',round:'r1',type:'bo3',a:'SJ',b:'HOU',games:[{date:'2026-11-25T03:00:00Z',played:{hg:2,ag:1}},{date:'2026-11-28T19:30:00Z',played:{hg:3,ag:2}},{date:'2026-12-03T03:00:00Z',played:{hg:3,ag:1}}]},
       {id:'r1W3',conf:'West',round:'r1',type:'bo3',a:'STL',b:'LAFC',games:[{date:'2026-11-24T01:00:00Z',played:{hg:3,ag:2}},{date:'2026-11-29T01:30:00Z',played:{hg:4,ag:1}},{date:'2026-12-03T01:30:00Z',played:{hg:1,ag:0}}]},
       {id:'r1W2',conf:'West',round:'r1',type:'bo3',a:'DAL',b:'POR',games:[{date:'2026-11-21T21:00:00Z',played:{hg:3,ag:0}},{date:'2026-11-29T03:30:00Z',played:{hg:2,ag:2,pk:'DAL'}},{day:'Wed, Dec 2'}]},
-      {id:'csE1',conf:'East',round:'cs',type:'single',a:null,b:null,from:['r1E1','r1E4'],games:[{day:'Dec 5 or 6'}]},
-      {id:'csE2',conf:'East',round:'cs',type:'single',a:null,b:null,from:['r1E3','r1E2'],games:[{day:'Dec 5 or 6'}]},
+      {id:'csE1',conf:'East',round:'cs',type:'single',a:null,b:null,from:['r1E1','r1E4'],games:[{date:'2026-12-06T17:00:00Z',played:{hg:3,ag:1}}]},
+      {id:'csE2',conf:'East',round:'cs',type:'single',a:null,b:null,from:['r1E3','r1E2'],games:[{date:'2026-12-06T00:30:00Z',played:{hg:2,ag:1}}]},
       {id:'csW1',conf:'West',round:'cs',type:'single',a:null,b:null,from:['r1W1','r1W4'],games:[{day:'Dec 5 or 6'}]},
       {id:'csW2',conf:'West',round:'cs',type:'single',a:null,b:null,from:['r1W3','r1W2'],games:[{day:'Dec 5 or 6'}]},
       {id:'cfE',conf:'East',round:'cf',type:'single',a:null,b:null,from:['csE1','csE2'],games:[{day:'Dec 11 or 12'}]},
