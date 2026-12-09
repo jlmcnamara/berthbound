@@ -58,9 +58,11 @@ function emit(outcome, outcomeText, result, engine, sourceNote, extra = {}) {
 async function main() {
   const engineText = fs.readFileSync(enginePath, 'utf8'); const playoffEngineText = fs.readFileSync(playoffEnginePath, 'utf8');
   const engine = loadEngine(engineText, playoffEngineText, cfg.league);
+  let window = null;
   if (has('--scheduled')) {
-    if (engine.X.playoffState(engine.F, engine.P, {}).champion) return emit('season-complete', 'The cup is decided. Nothing left to update.', null, engine);
-    if (!inWindow(cfg, now)) return emit('outside-window', 'Outside the match windows. The feed was not read.', null, engine);
+    window = inWindow(cfg, now);
+    if (!window && engine.X.playoffState(engine.F, engine.P, {}).champion) return emit('season-complete', 'The cup is decided and the correction window is closed.', null, engine);
+    if (!window) return emit('outside-window', 'Outside the match windows. The feed was not read.', null, engine);
   }
   let feed, games;
   try { feed = await fetchFeed(); games = normalizeAsa(feed.raw, cfg); }
@@ -69,7 +71,7 @@ async function main() {
     const flags = [{ code: 'source-failed', sid: null, gid: null, message: e.message + '. The last good data was kept.' }];
     return emit('source-failed', 'The source failed, so the last good data was kept.', { changes: [], flags, effects: [], counts: null, flagFingerprint: 'source-failed' }, engine, feed ? feed.note : 'not read');
   }
-  const result = decide(engine, games);
+  const result = decide(engine, games, { window, now });
   if (!result.changes.length) return emit(result.flags.length ? 'flagged' : 'unchanged', result.flags.length ? 'No results were changed. ' + result.flags.length + ' item(s) need a look.' : 'No change. Every final in the feed is already on file.', result, engine, feed.note);
   const edit = applyToText(engineText, playoffEngineText, cfg, engine, result.P2);
   if (write) fs.writeFileSync(enginePath, edit.text);
