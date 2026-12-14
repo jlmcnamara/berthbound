@@ -165,6 +165,11 @@ details.more summary{cursor:pointer;font-weight:600;font-size:13px;padding:6px 0
 .controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;padding:14px 0;border-bottom:1px solid var(--rule);font-size:13px}
 .ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
 .ctl label{color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-size:11px}
+.ctl-select{display:grid;min-width:0}
+.ctl-select>select,.ctl-select::after{grid-area:1/1}
+.ctl-select>select{appearance:none;padding-inline-end:32px;min-width:44px}
+.ctl-select::after{content:"";width:12px;height:12px;align-self:center;justify-self:end;margin-inline-end:12px;pointer-events:none;background-color:var(--fg);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m1.5 4 4.5 4.5L10.5 4' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(forced-colors:active){.ctl-select>select{appearance:auto;padding-inline-end:8px}.ctl-select::after{display:none}}
 .ctl .row{display:flex;gap:8px;align-items:center}
 .ctl input[type=range]{width:140px}
 .ctl .ref{font-size:11px;color:var(--muted);line-height:1.3}
@@ -831,9 +836,9 @@ function homeEdgeRef(L){
 }
 function controlsCommon(L){
   const ref=homeEdgeRef(L);
-  return `<div class="ctl"><label for="modelSel">Match model</label><select id="modelSel"><option value="ratings" ${state.model==='ratings'?'selected':''}>Strength from goals for and against</option><option value="even" ${state.model==='even'?'selected':''}>Every club equal (home edge only)</option></select></div>
+  return `<div class="ctl"><label for="modelSel">Match model</label><span class="ctl-select"><select id="modelSel"><option value="ratings" ${state.model==='ratings'?'selected':''}>Strength from goals for and against</option><option value="even" ${state.model==='even'?'selected':''}>Every club equal (home edge only)</option></select></span></div>
     <div class="ctl"><label for="edgeRng">Home edge <span class="num" id="edgeVal">${state.homeEdge}%</span></label><div class="row"><input type="range" id="edgeRng" min="0" max="30" step="1" value="${state.homeEdge}"></div>${ref?`<div class="ref" id="edgeRef">${esc(ref)}</div>`:''}</div>
-    <div class="ctl"><label for="simsSel">Simulations</label><select id="simsSel">${[5000,20000,50000].map(v=>`<option value="${v}" ${v===state.sims?'selected':''}>${v.toLocaleString('en-US')}</option>`).join('')}</select></div>`;
+    <div class="ctl"><label for="simsSel">Simulations</label><span class="ctl-select"><select id="simsSel">${[5000,20000,50000].map(v=>`<option value="${v}" ${v===state.sims?'selected':''}>${v.toLocaleString('en-US')}</option>`).join('')}</select></span></div>`;
 }
 function bindCommon(){
   $('#modelSel').addEventListener('change',e=>{ state.model=e.target.value; rerunAll(); render(); });
