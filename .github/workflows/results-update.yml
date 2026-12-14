@@ -1,5 +1,7 @@
 # Berthbound results updater (pilot). Final MLS Cup playoff scores only: no live odds, no model calls, no webhooks.
 # It proposes a pull request when a result is new or corrected. It never pushes to main and never merges.
+# When RESULTS_APP_CLIENT_ID is set, the proposal is pushed and the pull request is opened with a GitHub App
+# token so pull_request checks start without an approval click. It still never merges.
 # How it works: source/results/README.md
 name: Results update
 
@@ -131,9 +133,31 @@ jobs:
       BRANCH: results/auto
       CHANGED: ${{ needs.check.outputs.changed }}
     steps:
+      # Optional. RESULTS_APP_CLIENT_ID is the switch. When it is set, the proposal branch and pull request are
+      # written with a short-lived GitHub App installation token instead of GITHUB_TOKEN. A pull_request run that
+      # GITHUB_TOKEN creates or updates waits on "Approve workflows to run"; an App token does not. The token is
+      # limited to this repository and to Contents and Pull requests write. Do not set owner: owner alone would
+      # mint a token for every repository the installation can access. The issue step below keeps the job
+      # GH_TOKEN, because this app is not granted Issues. Without the variable this job behaves exactly as before.
+      # A missing or rejected private key fails this job rather than falling back to GITHUB_TOKEN. Never merges.
+      - name: Mint a short-lived App token for the proposal branch (optional)
+        id: app
+        if: vars.RESULTS_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RESULTS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RESULTS_APP_PRIVATE_KEY }}
+          repositories: ${{ github.repository }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: ${{ github.sha }}
+          # persist-credentials stays on so the later force-push uses this token, not a leftover GITHUB_TOKEN.
+          # When the App step is skipped, this is github.token, the same credential as before.
+          token: ${{ steps.app.outputs.token || github.token }}
+          persist-credentials: true
 
       - name: Reject stale proposals after another merge
         id: base
@@ -155,6 +179,9 @@ jobs:
 
       - name: Propose the results as a pull request (never pushes to the base branch, never merges)
         if: steps.base.outputs.current == 'true' && env.CHANGED == 'true'
+        env:
+          # gh reads GH_TOKEN, not the git credential. Keep it the same token checkout persisted for the push.
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
         run: |
           set -euo pipefail
           R="$RUNNER_TEMP/results"
@@ -188,6 +215,7 @@ jobs:
             gh pr edit "$PR" --title "$TITLE" --body-file "$R/pr-body.md"
           fi
 
+      # Stays on the job GH_TOKEN (GITHUB_TOKEN). The optional App token has no Issues permission.
       - name: Keep one issue open while something needs a look
         if: steps.base.outputs.current == 'true'
         run: |

@@ -47,6 +47,21 @@ For a changed match day, update `config.json` and the verified fixture in `sourc
 
 Use the GitHub Actions run and linked PR or issue as the receipt. A green dry run does not prove a scheduled proposal was sent, and a PR does not mean that Pages deployed. Keep one active live results writer. This workflow does not control any previous Claude schedule. Never bypass the owner merge gate to recover a delayed run.
 
+## Pull request checks without the approval click
+
+GitHub holds the checks on a pull request that a workflow creates or updates with `GITHUB_TOKEN` until someone with write access clicks "Approve workflows to run" ([changelog, June 11, 2026](https://github.blog/changelog/2026-06-11-bot-created-pull-requests-can-run-workflows-if-approved/); [Triggering a workflow](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)). No repository setting turns this off. The documented fix is to create and update the pull request with a GitHub App installation token or a personal access token.
+
+`RESULTS_APP_CLIENT_ID` is the switch. When that repository variable is set, this workflow mints a short-lived installation token for this repository only, with Contents write and Pull requests write, and uses that same token to force-push `results/auto` and to create or edit the pull request. The "needs a look" issue still uses `GITHUB_TOKEN`: the app is not granted Issues, and issue events do not start these checks. If the variable is set, the secret `RESULTS_APP_PRIVATE_KEY` must be set too. A missing or rejected key fails the publish job instead of falling back to `GITHUB_TOKEN`. If the variable is absent, the secret is ignored and the job behaves exactly as before.
+
+One-time setup:
+
+1. Create a GitHub App with only Contents (read and write) and Pull requests (read and write). Leave the webhook off.
+2. Install the app on `jlmcnamara/berthbound` only.
+3. Add the app's client ID as the repository variable `RESULTS_APP_CLIENT_ID`.
+4. Add the app's private key as the repository secret `RESULTS_APP_PRIVATE_KEY` (the whole PEM, including the BEGIN and END lines).
+
+Merging stays with the owner. This workflow never merges, with or without the app.
+
 ## Source
 
 American Soccer Analysis API, `https://app.americansocceranalysis.com/api/v1/mls/games?season_name=2026&stage_name=Playoffs`. Public, no key. Its API description says the data is licensed under CC BY-SA 4.0, so the updater adds a credit to the sources line the page already shows. Finals usually appear two to three hours after the whistle. It is a single source: the pull request review is the second check.
