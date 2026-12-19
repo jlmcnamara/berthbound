@@ -98,8 +98,8 @@ const LEAGUES = [
     SEA:[12,10,12,44,46],RSL:[13,6,15,53,52],MIN:[11,11,12,56,58],LA:[11,11,12,50,57],COL:[12,7,15,47,50],SD:[9,11,14,57,63],ATX:[8,10,16,42,65],SKC:[7,5,22,40,81]
   }, // [w,d,l,gf,ga]
   playoffs:{
-    asOf:'2026-12-13T05:42:13Z',
-    resultsThrough:'Conference Finals, Sat Dec 12',
+    asOf:'2026-12-19T04:23:56Z',
+    resultsThrough:'MLS Cup, Fri Dec 18',
     firstKickoff:'2026-11-20T00:30:00Z',
     checkedAgainst:'MLSsoccer.com field, format and Round One schedule announcements (Nov 8), matched by SI and theScore',
     seeds:{East:['NSH','MIA','NE','CHI','CLT','PHI','CLB','ORL','CIN'],West:['VAN','DAL','STL','SJ','HOU','LAFC','POR','SEA','RSL']},
@@ -124,7 +124,7 @@ const LEAGUES = [
       {id:'csW2',conf:'West',round:'cs',type:'single',a:null,b:null,from:['r1W3','r1W2'],games:[{date:'2026-12-06T20:45:00Z',played:{hg:0,ag:2}}]},
       {id:'cfE',conf:'East',round:'cf',type:'single',a:null,b:null,from:['csE1','csE2'],games:[{date:'2026-12-12T23:30:00Z',played:{hg:2,ag:0}}]},
       {id:'cfW',conf:'West',round:'cf',type:'single',a:null,b:null,from:['csW1','csW2'],games:[{date:'2026-12-13T02:00:00Z',played:{hg:2,ag:0}}]},
-      {id:'cup',conf:'MLS',round:'cup',type:'single',a:null,b:null,from:['cfE','cfW'],games:[{day:'Fri, Dec 18'}]}
+      {id:'cup',conf:'MLS',round:'cup',type:'single',a:null,b:null,from:['cfE','cfW'],games:[{date:'2026-12-19T02:00:00Z',played:{hg:1,ag:0}}]}
     ]
   },
   sources:'Standings after Sunday, Nov 1 games: Fox Sports standings (Nov 2, 05:18 UTC), reconciled line by line against Sunday’s results (Vancouver 5-1 Seattle, Atlanta 3-1 Toronto, Nashville 3-2 Red Bulls, New England 1-2 Miami, LAFC 1-3 Minnesota, Portland 3-1 Houston) and the Oct 31 results. Fixtures: ESPN schedule and Soccer America’s full-season schedule; Decision Day windows per MLS (East hosts 4 pm ET, West hosts 7 pm ET). Real Decision Day scores: theScore, MLS on Yahoo, AP, Goal, SI and club sites, checked Nov 14. Playoff format: MLS. Model: Poisson goals from each club’s goals for and against per game, shrunk 15% toward the league average, with a 10% home edge. Tiebreakers in the model: points, wins, goal difference, goals scored, then a coin toss; MLS also uses disciplinary points and home/away splits before the coin toss.',

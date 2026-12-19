@@ -85,7 +85,6 @@ select{background:var(--card);border:1px solid var(--rule);border-radius:3px;pad
 /* Playoff hero: story left, Cup odds right */
 .pohero .story{display:flex;flex-direction:column;gap:18px;min-width:0}
 .pohero .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.pohero .tile .lbl{min-height:2lh}
 .pohero .tile .val{font-size:32px}
 .pohero .tile .sub{font-size:12px}
 .pick{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-family:var(--serif);font-size:20px;color:var(--body)}
@@ -165,11 +164,6 @@ details.more summary{cursor:pointer;font-weight:600;font-size:13px;padding:6px 0
 .controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;padding:14px 0;border-bottom:1px solid var(--rule);font-size:13px}
 .ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
 .ctl label{color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-size:11px}
-.ctl-select{display:grid;min-width:0}
-.ctl-select>select,.ctl-select::after{grid-area:1/1}
-.ctl-select>select{appearance:none;padding-inline-end:32px;min-width:44px}
-.ctl-select::after{content:"";width:12px;height:12px;align-self:center;justify-self:end;margin-inline-end:12px;pointer-events:none;background-color:var(--fg);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m1.5 4 4.5 4.5L10.5 4' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
-@media(forced-colors:active){.ctl-select>select{appearance:auto;padding-inline-end:8px}.ctl-select::after{display:none}}
 .ctl .row{display:flex;gap:8px;align-items:center}
 .ctl input[type=range]{width:140px}
 .ctl .ref{font-size:11px;color:var(--muted);line-height:1.3}
@@ -329,9 +323,9 @@ button:not(:disabled):active,summary:active{outline:2px solid var(--navy);outlin
 <meta property="og:image" content="https://jlmcnamara.github.io/berthbound/cup-odds.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MLS Cup title odds: Vancouver Whitecaps FC 73%, New England Revolution 27%.">
+<meta property="og:image:alt" content="MLS Cup title odds: Vancouver Whitecaps FC 100%.">
 <meta name="twitter:image" content="https://jlmcnamara.github.io/berthbound/cup-odds.png">
-<meta name="twitter:image:alt" content="MLS Cup title odds: Vancouver Whitecaps FC 73%, New England Revolution 27%.">
+<meta name="twitter:image:alt" content="MLS Cup title odds: Vancouver Whitecaps FC 100%.">
 </head>
 <body>
 <div class="wrap">
@@ -347,7 +341,7 @@ button:not(:disabled):active,summary:active{outline:2px solid var(--navy);outlin
 </div>
 
 <script>
-const CUP_HISTORY=[{"label":"Before Wild Card","date":null,"out":[],"champion":null,"odds":{"NSH":0.39115,"NE":0.03115,"MIA":0.0636,"CHI":0.0244,"CLT":0.0318,"PHI":0.0262,"CIN":0.0006,"CLB":0.01445,"ORL":0.0007,"RBNY":0,"NYC":0,"TOR":0,"DC":0,"ATL":0,"MTL":0,"VAN":0.2409,"DAL":0.048,"SJ":0.024,"STL":0.0347,"HOU":0.01695,"LAFC":0.03465,"LA":0,"COL":0,"SEA":0.00435,"RSL":0.00335,"POR":0.00905,"SD":0,"MIN":0,"ATX":0,"SKC":0}},{"label":"After Wild Card","date":"2026-11-20T03:00:00Z","out":["ORL","SEA"],"champion":null,"odds":{"NSH":0.38635,"NE":0.0314,"MIA":0.06375,"CHI":0.02405,"CLT":0.03245,"PHI":0.0266,"CIN":0.0021,"CLB":0.0142,"ORL":0,"RBNY":0,"NYC":0,"TOR":0,"DC":0,"ATL":0,"MTL":0,"VAN":0.2424,"DAL":0.04825,"SJ":0.0249,"STL":0.03505,"HOU":0.0166,"LAFC":0.034,"LA":0,"COL":0,"SEA":0,"RSL":0.0087,"POR":0.0092,"SD":0,"MIN":0,"ATX":0,"SKC":0}},{"label":"After Round One Game 1","date":"2026-11-25T03:00:00Z","out":["ORL","SEA"],"champion":null,"odds":{"NSH":0.25915,"NE":0.06395,"MIA":0.0406,"CHI":0.01645,"CLT":0.07005,"PHI":0.0187,"CIN":0.00835,"CLB":0.03115,"ORL":0,"RBNY":0,"NYC":0,"TOR":0,"DC":0,"ATL":0,"MTL":0,"VAN":0.30665,"DAL":0.0678,"SJ":0.03355,"STL":0.0499,"HOU":0.0082,"LAFC":0.01605,"LA":0,"COL":0,"SEA":0,"RSL":0.00415,"POR":0.0053,"SD":0,"MIN":0,"ATX":0,"SKC":0}},{"label":"After Round One Game 2","date":"2026-11-29T03:30:00Z","out":["ORL","SEA","NSH","CHI","MIA","RSL","POR"],"champion":null,"odds":{"NSH":0,"NE":0.07485,"MIA":0,"CHI":0,"CLT":0.15585,"PHI":0.0516,"CIN":0.0212,"CLB":0.0603,"ORL":0,"RBNY":0,"NYC":0,"TOR":0,"DC":0,"ATL":0,"MTL":0,"VAN":0.4101,"DAL":0.1071,"SJ":0.0297,"STL":0.04055,"HOU":0.01825,"LAFC":0.0305,"LA":0,"COL":0,"SEA":0,"RSL":0,"POR":0,"SD":0,"MIN":0,"ATX":0,"SKC":0}},{"label":"Latest results","date":"2026-12-13T02:00:00Z","out":["ORL","SEA","NSH","CHI","PHI","MIA","RSL","HOU","LAFC","POR","CIN","CLB","SJ","DAL","CLT","STL"],"champion":null,"odds":{"NSH":0,"NE":0.2663,"MIA":0,"CHI":0,"CLT":0,"PHI":0,"CIN":0,"CLB":0,"ORL":0,"RBNY":0,"NYC":0,"TOR":0,"DC":0,"ATL":0,"MTL":0,"VAN":0.7337,"DAL":0,"SJ":0,"STL":0,"HOU":0,"LAFC":0,"LA":0,"COL":0,"SEA":0,"RSL":0,"POR":0,"SD":0,"MIN":0,"ATX":0,"SKC":0}}];
+const CUP_HISTORY=[{"label":"Before Wild Card","date":null,"out":[],"champion":null,"odds":{"NSH":0.39115,"NE":0.03115,"MIA":0.0636,"CHI":0.0244,"CLT":0.0318,"PHI":0.0262,"CIN":0.0006,"CLB":0.01445,"ORL":0.0007,"RBNY":0,"NYC":0,"TOR":0,"DC":0,"ATL":0,"MTL":0,"VAN":0.2409,"DAL":0.048,"SJ":0.024,"STL":0.0347,"HOU":0.01695,"LAFC":0.03465,"LA":0,"COL":0,"SEA":0.00435,"RSL":0.00335,"POR":0.00905,"SD":0,"MIN":0,"ATX":0,"SKC":0}},{"label":"After Wild Card","date":"2026-11-20T03:00:00Z","out":["ORL","SEA"],"champion":null,"odds":{"NSH":0.38635,"NE":0.0314,"MIA":0.06375,"CHI":0.02405,"CLT":0.03245,"PHI":0.0266,"CIN":0.0021,"CLB":0.0142,"ORL":0,"RBNY":0,"NYC":0,"TOR":0,"DC":0,"ATL":0,"MTL":0,"VAN":0.2424,"DAL":0.04825,"SJ":0.0249,"STL":0.03505,"HOU":0.0166,"LAFC":0.034,"LA":0,"COL":0,"SEA":0,"RSL":0.0087,"POR":0.0092,"SD":0,"MIN":0,"ATX":0,"SKC":0}},{"label":"After Round One Game 1","date":"2026-11-25T03:00:00Z","out":["ORL","SEA"],"champion":null,"odds":{"NSH":0.25915,"NE":0.06395,"MIA":0.0406,"CHI":0.01645,"CLT":0.07005,"PHI":0.0187,"CIN":0.00835,"CLB":0.03115,"ORL":0,"RBNY":0,"NYC":0,"TOR":0,"DC":0,"ATL":0,"MTL":0,"VAN":0.30665,"DAL":0.0678,"SJ":0.03355,"STL":0.0499,"HOU":0.0082,"LAFC":0.01605,"LA":0,"COL":0,"SEA":0,"RSL":0.00415,"POR":0.0053,"SD":0,"MIN":0,"ATX":0,"SKC":0}},{"label":"After Round One Game 2","date":"2026-11-29T03:30:00Z","out":["ORL","SEA","NSH","CHI","MIA","RSL","POR"],"champion":null,"odds":{"NSH":0,"NE":0.07485,"MIA":0,"CHI":0,"CLT":0.15585,"PHI":0.0516,"CIN":0.0212,"CLB":0.0603,"ORL":0,"RBNY":0,"NYC":0,"TOR":0,"DC":0,"ATL":0,"MTL":0,"VAN":0.4101,"DAL":0.1071,"SJ":0.0297,"STL":0.04055,"HOU":0.01825,"LAFC":0.0305,"LA":0,"COL":0,"SEA":0,"RSL":0,"POR":0,"SD":0,"MIN":0,"ATX":0,"SKC":0}},{"label":"Latest results","date":"2026-12-19T02:00:00Z","out":["ORL","SEA","NSH","CHI","PHI","MIA","RSL","HOU","LAFC","POR","CIN","CLB","SJ","DAL","CLT","STL","NE"],"champion":"VAN","odds":{"NSH":0,"NE":0,"MIA":0,"CHI":0,"CLT":0,"PHI":0,"CIN":0,"CLB":0,"ORL":0,"RBNY":0,"NYC":0,"TOR":0,"DC":0,"ATL":0,"MTL":0,"VAN":1,"DAL":0,"SJ":0,"STL":0,"HOU":0,"LAFC":0,"LA":0,"COL":0,"SEA":0,"RSL":0,"POR":0,"SD":0,"MIN":0,"ATX":0,"SKC":0}}];
 // ENGINE-START
 // ---------- League registry ----------
 // Every league is data: a format block (how the table works), a model block (how a match is simulated),
@@ -448,8 +442,8 @@ const LEAGUES = [
     SEA:[12,10,12,44,46],RSL:[13,6,15,53,52],MIN:[11,11,12,56,58],LA:[11,11,12,50,57],COL:[12,7,15,47,50],SD:[9,11,14,57,63],ATX:[8,10,16,42,65],SKC:[7,5,22,40,81]
   }, // [w,d,l,gf,ga]
   playoffs:{
-    asOf:'2026-12-13T05:42:13Z',
-    resultsThrough:'Conference Finals, Sat Dec 12',
+    asOf:'2026-12-19T04:23:56Z',
+    resultsThrough:'MLS Cup, Fri Dec 18',
     firstKickoff:'2026-11-20T00:30:00Z',
     checkedAgainst:'MLSsoccer.com field, format and Round One schedule announcements (Nov 8), matched by SI and theScore',
     seeds:{East:['NSH','MIA','NE','CHI','CLT','PHI','CLB','ORL','CIN'],West:['VAN','DAL','STL','SJ','HOU','LAFC','POR','SEA','RSL']},
@@ -474,7 +468,7 @@ const LEAGUES = [
       {id:'csW2',conf:'West',round:'cs',type:'single',a:null,b:null,from:['r1W3','r1W2'],games:[{date:'2026-12-06T20:45:00Z',played:{hg:0,ag:2}}]},
       {id:'cfE',conf:'East',round:'cf',type:'single',a:null,b:null,from:['csE1','csE2'],games:[{date:'2026-12-12T23:30:00Z',played:{hg:2,ag:0}}]},
       {id:'cfW',conf:'West',round:'cf',type:'single',a:null,b:null,from:['csW1','csW2'],games:[{date:'2026-12-13T02:00:00Z',played:{hg:2,ag:0}}]},
-      {id:'cup',conf:'MLS',round:'cup',type:'single',a:null,b:null,from:['cfE','cfW'],games:[{day:'Fri, Dec 18'}]}
+      {id:'cup',conf:'MLS',round:'cup',type:'single',a:null,b:null,from:['cfE','cfW'],games:[{date:'2026-12-19T02:00:00Z',played:{hg:1,ag:0}}]}
     ]
   },
   sources:'Standings after Sunday, Nov 1 games: Fox Sports standings (Nov 2, 05:18 UTC), reconciled line by line against Sunday’s results (Vancouver 5-1 Seattle, Atlanta 3-1 Toronto, Nashville 3-2 Red Bulls, New England 1-2 Miami, LAFC 1-3 Minnesota, Portland 3-1 Houston) and the Oct 31 results. Fixtures: ESPN schedule and Soccer America’s full-season schedule; Decision Day windows per MLS (East hosts 4 pm ET, West hosts 7 pm ET). Real Decision Day scores: theScore, MLS on Yahoo, AP, Goal, SI and club sites, checked Nov 14. Playoff format: MLS. Model: Poisson goals from each club’s goals for and against per game, shrunk 15% toward the league average, with a 10% home edge. Tiebreakers in the model: points, wins, goal difference, goals scored, then a coin toss; MLS also uses disciplinary points and home/away splits before the coin toss.',
@@ -836,9 +830,9 @@ function homeEdgeRef(L){
 }
 function controlsCommon(L){
   const ref=homeEdgeRef(L);
-  return `<div class="ctl"><label for="modelSel">Match model</label><span class="ctl-select"><select id="modelSel"><option value="ratings" ${state.model==='ratings'?'selected':''}>Strength from goals for and against</option><option value="even" ${state.model==='even'?'selected':''}>Every club equal (home edge only)</option></select></span></div>
+  return `<div class="ctl"><label for="modelSel">Match model</label><select id="modelSel"><option value="ratings" ${state.model==='ratings'?'selected':''}>Strength from goals for and against</option><option value="even" ${state.model==='even'?'selected':''}>Every club equal (home edge only)</option></select></div>
     <div class="ctl"><label for="edgeRng">Home edge <span class="num" id="edgeVal">${state.homeEdge}%</span></label><div class="row"><input type="range" id="edgeRng" min="0" max="30" step="1" value="${state.homeEdge}"></div>${ref?`<div class="ref" id="edgeRef">${esc(ref)}</div>`:''}</div>
-    <div class="ctl"><label for="simsSel">Simulations</label><span class="ctl-select"><select id="simsSel">${[5000,20000,50000].map(v=>`<option value="${v}" ${v===state.sims?'selected':''}>${v.toLocaleString('en-US')}</option>`).join('')}</select></span></div>`;
+    <div class="ctl"><label for="simsSel">Simulations</label><select id="simsSel">${[5000,20000,50000].map(v=>`<option value="${v}" ${v===state.sims?'selected':''}>${v.toLocaleString('en-US')}</option>`).join('')}</select></div>`;
 }
 function bindCommon(){
   $('#modelSel').addEventListener('change',e=>{ state.model=e.target.value; rerunAll(); render(); });
